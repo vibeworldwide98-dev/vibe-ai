@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VIBE AI | Vibeworldwide</title>
+<title>VIBE AI | Global Music Intelligence</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080d19;color:#fff;font-family:Arial,sans-serif;padding:18px}
@@ -14,7 +14,7 @@ h2{color:#c5b5ff}
 label{display:block;margin:14px 0 7px;color:#c9d3e9}
 input,select{width:100%;padding:13px;border-radius:8px;border:1px solid #526080;background:#0c1425;color:white;font-size:15px}
 button{background:#8664e8;color:white;border:0;padding:13px 18px;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:14px;width:100%}
-button:hover{background:#a087ff}
+button:disabled{opacity:.55;cursor:wait}
 .muted{color:#aab5cb;font-size:13px}
 .video{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #35415b}
 .video img{width:120px;height:68px;object-fit:cover;border-radius:7px}
@@ -22,7 +22,8 @@ button:hover{background:#a087ff}
 .small{font-size:12px;color:#aab5cb;margin-top:6px}
 .output{background:#202b45;padding:13px;border-radius:9px;margin:12px 0;overflow-wrap:anywhere}
 .output h3{color:#c5b5ff}
-.output p{font-size:13px;line-height:1.6;white-space:pre-wrap}
+.output p{font-size:13px;line-height:1.7;white-space:pre-wrap}
+textarea{width:100%;min-height:90px;padding:13px;border-radius:8px;border:1px solid #526080;background:#0c1425;color:white;font-size:14px}
 @media(max-width:480px){.video img{width:100px;height:60px}}
 </style>
 </head>
@@ -38,6 +39,7 @@ button:hover{background:#a087ff}
 <h2>🌍 GLOBAL MUSIC TRENDS</h2>
 <label>YouTube API Key</label>
 <input id="apiKey" type="password" placeholder="Paste your YouTube API key">
+
 <label>Select Country</label>
 <select id="country">
 <option value="US">United States</option>
@@ -47,6 +49,7 @@ button:hover{background:#a087ff}
 <option value="JP">Japan</option>
 <option value="BR">Brazil</option>
 </select>
+
 <button onclick="loadTrends()">EXPLORE MUSIC TRENDS</button>
 <button onclick="loadGlobal()">GLOBAL OVERVIEW — 6 COUNTRIES</button>
 <div id="status" class="muted"></div>
@@ -60,8 +63,8 @@ button:hover{background:#a087ff}
 </div>
 
 <div class="card">
-<h2>🧠 VIBE AI — MUSIC STRATEGIST</h2>
-<p class="muted">Create original music concepts and YouTube strategies for Vibeworldwide.</p>
+<h2>🧠 VIBE AI — REAL AI MUSIC STRATEGIST</h2>
+<p class="muted">Powered by Groq AI | Vibeworldwide</p>
 
 <label>Select Music Genre</label>
 <select id="musicGenre">
@@ -79,11 +82,17 @@ button:hover{background:#a087ff}
 <label>Song Theme</label>
 <input id="songTheme" placeholder="Example: NEXUS, Power, Mystery, Future">
 
-<button onclick="generateStrategy()">GENERATE MUSIC STRATEGY</button>
+<label>Additional instructions (optional)</label>
+<textarea id="extraInstructions" placeholder="Example: Minimal lyrics, powerful bass, cinematic atmosphere..."></textarea>
+
+<button id="aiButton" onclick="generateStrategy()">GENERATE WITH REAL AI</button>
+<div id="strategyStatus" class="muted"></div>
 <div id="strategyResult"></div>
 </div>
 
 <script>
+const WORKER_URL="https://vibe-ai-engine.vibeworldwide98.workers.dev";
+
 const countries=[
 {code:"US",name:"United States"},
 {code:"IN",name:"India"},
@@ -97,6 +106,12 @@ let allVideos=[];
 
 function formatNumber(n){
 return Number(n||0).toLocaleString("en-US");
+}
+
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,function(c){
+return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+});
 }
 
 function getViewsPerDay(v){
@@ -125,20 +140,22 @@ return (data.items||[]).map(v=>({...v,countryName:country.name}));
 }
 
 function createVideoCard(v){
-const title=v.snippet.title;
+const title=escapeHTML(v.snippet.title);
+const channel=escapeHTML(v.snippet.channelTitle);
 const views=Number(v.statistics.viewCount||0);
 const likes=v.statistics.likeCount?Number(v.statistics.likeCount):null;
 const ratio=likes!==null&&views>0?(likes/views*100).toFixed(2)+"%":"Not public";
 const velocity=Math.round(getViewsPerDay(v));
+const thumbnail=v.snippet.thumbnails.medium?.url||"";
 return `<div class="video">
-<img src="${v.snippet.thumbnails.medium?.url||""}" alt="">
+<img src="${escapeHTML(thumbnail)}" alt="">
 <div>
-<a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">${title}</a>
-<div class="small">${v.snippet.channelTitle} · ${v.countryName||""}</div>
+<a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}" target="_blank" rel="noopener">${title}</a>
+<div class="small">${channel} · ${escapeHTML(v.countryName||"")}</div>
 <div class="small">Views: ${formatNumber(views)}</div>
 <div class="small">Estimated views/day: ${formatNumber(velocity)}</div>
 <div class="small">Like/view ratio: ${ratio}</div>
-<div class="small">Estimated genre: ${detectGenre(title)}</div>
+<div class="small">Estimated genre: ${detectGenre(v.snippet.title)}</div>
 </div></div>`;
 }
 
@@ -146,7 +163,7 @@ function renderRadar(){
 const unique=[...new Map(allVideos.map(v=>[v.id,v])).values()];
 const ranked=unique.sort((a,b)=>getViewsPerDay(b)-getViewsPerDay(a)).slice(0,10);
 document.getElementById("radar").innerHTML=ranked.length?
-ranked.map((v,i)=>`<div class="output"><b>#${i+1} — ${v.snippet.title}</b><p>${v.countryName} · ${formatNumber(Math.round(getViewsPerDay(v)))} estimated views/day</p><a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener" style="color:#c5b5ff">Watch on YouTube</a></div>`).join("")
+ranked.map((v,i)=>`<div class="output"><b>#${i+1} — ${escapeHTML(v.snippet.title)}</b><p>${escapeHTML(v.countryName)} · ${formatNumber(Math.round(getViewsPerDay(v)))} estimated views/day</p><a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}" target="_blank" rel="noopener" style="color:#c5b5ff">Watch on YouTube</a></div>`).join("")
 :"No videos found.";
 }
 
@@ -161,7 +178,9 @@ allVideos=videos;
 document.getElementById("results").innerHTML=videos.map(createVideoCard).join("");
 document.getElementById("status").textContent="Loaded "+videos.length+" videos for "+country.name+".";
 renderRadar();
-}catch(e){document.getElementById("status").textContent="Error: "+e.message;}
+}catch(e){
+document.getElementById("status").textContent="Error: "+e.message;
+}
 }
 
 async function loadGlobal(){
@@ -172,56 +191,31 @@ const status=document.getElementById("status");
 results.innerHTML="";
 allVideos=[];
 status.textContent="Loading global music trends...";
+
 for(const country of countries){
 try{
 const videos=await fetchCountry(country,key);
 allVideos.push(...videos);
-results.innerHTML+=`<h3>${country.name}</h3>`+videos.map(createVideoCard).join("");
+results.innerHTML+=`<h3>${escapeHTML(country.name)}</h3>`+videos.map(createVideoCard).join("");
 status.textContent="Loaded "+country.name+" · "+allVideos.length+" videos so far";
 }catch(e){
-results.innerHTML+=`<p class="muted">${country.name}: ${e.message}</p>`;
+results.innerHTML+=`<p class="muted">${escapeHTML(country.name)}: ${escapeHTML(e.message)}</p>`;
 }
 }
 status.textContent="Global overview complete.";
 renderRadar();
 }
 
-function generateStrategy(){
-const genre=document.getElementById("musicGenre").value;
-const theme=document.getElementById("songTheme").value.trim()||"Future and mystery";
-const output=document.getElementById("strategyResult");
-
-const concepts={
-"Dark Techno":"A mysterious futuristic journey through darkness.",
-"Melodic Techno":"An emotional journey from silence to powerful energy.",
-"EDM":"An explosive festival anthem with an unforgettable drop.",
-"Progressive House":"A cinematic journey building towards euphoria.",
-"Hard Techno":"A raw underground experience with relentless energy.",
-"Trance":"A hypnotic journey into another dimension.",
-"Phonk":"A dark aggressive underground street atmosphere.",
-"Afrobeats":"A rhythmic global celebration with infectious energy.",
-"Hip-Hop":"A powerful story of ambition, identity and success."
-};
-
-const title=theme.toUpperCase()+" — "+genre.toUpperCase();
-
-const lyricsPrompt="Create short, cinematic lyrics about "+theme+". Genre: "+genre+". Use minimal vocals, powerful repeated phrases, atmospheric vocal textures and memorable hooks. Avoid long verses. Let the instrumental carry the emotion.";
-
-const stylePrompt="Create a professional "+genre+" track inspired by the theme "+theme+". "+concepts[genre]+" Powerful electronic production, deep bass, detailed sound design, immersive atmosphere, evolving synth textures, strong rhythmic progression and a memorable cinematic climax. Minimal vocals, maximum instrumental impact. High-quality modern production.";
-
-const youtubeTitle=title+" | Official Audio | Vibeworldwide";
-
-const description="Experience "+title+", an original music concept from Vibeworldwide. Music beyond the borders. Discover more original sounds and electronic music releases on our channel.";
-
-const hashtags="#Vibeworldwide #"+genre.replace(/[^a-z0-9]/gi,"")+" #ElectronicMusic #NewMusic #MusicProducer #OriginalMusic #MusicBeyondTheBorders";
-
-function makeSection(heading,value){
+function addAISection(parent,heading,value){
 const box=document.createElement("div");
 box.className="output";
+
 const h=document.createElement("h3");
 h.textContent=heading;
+
 const p=document.createElement("p");
 p.textContent=value;
+
 const btn=document.createElement("button");
 btn.textContent="COPY";
 btn.onclick=async()=>{
@@ -229,24 +223,67 @@ try{
 await navigator.clipboard.writeText(value);
 btn.textContent="COPIED!";
 }catch(e){
-p.textContent=value+"\n\nSelect and copy this text manually.";
+btn.textContent="Select text to copy";
 }
 };
+
 box.append(h,p,btn);
-return box;
+parent.appendChild(box);
 }
 
+async function generateStrategy(){
+const genre=document.getElementById("musicGenre").value;
+const theme=document.getElementById("songTheme").value.trim()||"Future and mystery";
+const extra=document.getElementById("extraInstructions").value.trim();
+const button=document.getElementById("aiButton");
+const status=document.getElementById("strategyStatus");
+const output=document.getElementById("strategyResult");
+
+const trendContext=allVideos.slice(0,20).map(v=>
+v.countryName+": "+v.snippet.title+" ("+
+formatNumber(v.statistics.viewCount)+" views)"
+).join("\n");
+
+button.disabled=true;
+button.textContent="AI IS THINKING...";
+status.textContent="Connecting to VIBE AI Engine...";
 output.replaceChildren();
+
+try{
+const response=await fetch(WORKER_URL+"/api/strategist",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+genre:genre,
+theme:theme+(extra?"\nAdditional instructions: "+extra:""),
+trends:trendContext
+})
+});
+
+const data=await response.json();
+
+if(!response.ok||!data.success){
+throw new Error(data.error||"AI request failed. Please try again.");
+}
+
+status.textContent="VIBE AI generated your music blueprint successfully.";
+
 const heading=document.createElement("h3");
-heading.textContent="✨ YOUR VIBE AI MUSIC BLUEPRINT";
+heading.textContent="✨ YOUR AI-GENERATED MUSIC BLUEPRINT";
 output.appendChild(heading);
-output.appendChild(makeSection("1. SONG CONCEPT",concepts[genre]));
-output.appendChild(makeSection("2. SUGGESTED SONG TITLE",title));
-output.appendChild(makeSection("3. SUNO LYRICS PROMPT",lyricsPrompt));
-output.appendChild(makeSection("4. SUNO MUSIC STYLE PROMPT",stylePrompt));
-output.appendChild(makeSection("5. YOUTUBE TITLE",youtubeTitle));
-output.appendChild(makeSection("6. YOUTUBE DESCRIPTION",description));
-output.appendChild(makeSection("7. HASHTAGS",hashtags));
+
+addAISection(output,"VIBE AI MUSIC STRATEGY",data.result);
+
+}catch(error){
+status.textContent="Connection error: "+error.message;
+const help=document.createElement("p");
+help.className="muted";
+help.textContent="Check your internet connection and try again. If the issue continues, the Worker or Groq API may need checking.";
+output.appendChild(help);
+}finally{
+button.disabled=false;
+button.textContent="GENERATE WITH REAL AI";
+}
 }
 </script>
 </body>
