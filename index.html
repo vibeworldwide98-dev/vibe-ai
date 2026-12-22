@@ -7,21 +7,24 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080b16;color:#fff;font-family:Arial,sans-serif}
-header{padding:22px;background:#11172a;border-bottom:1px solid #303957}
-h1{color:#a996ff;letter-spacing:5px;margin:0}
+header{padding:22px;background:#11172a;border-bottom:1px solid #303957;text-align:center}
+h1{color:#a996ff;letter-spacing:5px;margin:0;font-size:32px}
 header p,.muted{color:#9ca8c4;font-size:13px}
-main{max-width:900px;margin:auto;padding:16px}
+main{max-width:1000px;margin:auto;padding:16px}
 .card{background:#141c30;border:1px solid #303957;border-radius:14px;padding:17px;margin:15px 0}
 h2{font-size:18px;color:#b7a5ff}
 input,select{width:100%;padding:13px;margin:8px 0;background:#202b45;color:white;border:1px solid #45516e;border-radius:8px}
-button{background:#8066ff;color:white;border:0;padding:13px 18px;border-radius:8px;font-weight:bold;cursor:pointer}
+button{background:#8066ff;color:white;border:0;padding:13px 18px;border-radius:8px;font-weight:bold;cursor:pointer;width:100%;margin-top:10px}
 button:disabled{opacity:.5}
-.video{display:flex;gap:12px;margin:15px 0;padding-bottom:14px;border-bottom:1px solid #303957}
-.video img{width:120px;height:80px;object-fit:cover;border-radius:7px}
-.video h3{font-size:14px;margin:0 0 7px}
-.video p{font-size:12px;color:#aab4cc;margin:5px 0}
+.country{margin-top:25px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.video{background:#0d1425;border:1px solid #303957;border-radius:10px;overflow:hidden}
+.video img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.info{padding:12px}
+.video h3{font-size:14px;line-height:1.4;margin:0 0 8px}
+.video p{font-size:12px;color:#aab4cc;margin:6px 0}
 .video a{color:#b9a6ff;font-size:12px}
-#status{color:#b9a6ff;font-size:14px}
+#status{color:#b9a6ff;font-size:14px;white-space:pre-wrap}
 .small{font-size:11px;color:#8995b0}
 </style>
 </head>
@@ -30,34 +33,36 @@ button:disabled{opacity:.5}
 <h1>VIBE AI</h1>
 <p>GLOBAL MUSIC TREND INTELLIGENCE</p>
 </header>
+
 <main>
 <div class="card">
 <h2>🌍 Worldwide Music Trends</h2>
-<p class="muted">Explore popular music videos by country.</p>
+<p class="muted">Discover popular music videos across the world.</p>
 
 <label>Google YouTube API Key</label>
-<input id="apiKey" type="password" placeholder="Enter your restricted API key" autocomplete="off">
-<p class="small">Your key is used in this browser session and is not saved in this page's source code. Keep its website and API restrictions enabled.</p>
+<input id="apiKey" type="password" placeholder="Enter your API key" autocomplete="off">
+<p class="small">Keep your API key private and maintain website and API restrictions.</p>
 
 <label>Select Country</label>
 <select id="region">
+<option value="GLOBAL">🌎 Global Overview — 6 Countries</option>
 <option value="US">United States</option>
 <option value="IN">India</option>
 <option value="GB">United Kingdom</option>
+<option value="KR">South Korea</option>
+<option value="JP">Japan</option>
+<option value="BR">Brazil</option>
 <option value="CA">Canada</option>
 <option value="AU">Australia</option>
-<option value="JP">Japan</option>
-<option value="KR">South Korea</option>
-<option value="BR">Brazil</option>
 <option value="DE">Germany</option>
 <option value="FR">France</option>
 <option value="MX">Mexico</option>
 <option value="ID">Indonesia</option>
 <option value="NG">Nigeria</option>
 <option value="ZA">South Africa</option>
-<option value="GLOBAL">Global overview (US sample)</option>
 </select>
-<button id="explore" onclick="loadTrends()">Explore Music Trends</button>
+
+<button id="explore" onclick="loadTrends()">EXPLORE MUSIC TRENDS</button>
 </div>
 
 <div class="card">
@@ -65,90 +70,150 @@ button:disabled{opacity:.5}
 <p id="status">READY — Waiting for API connection</p>
 <div id="results"></div>
 </div>
+
 <div class="card">
 <h2>🎵 VIBE AI Intelligence</h2>
 <p class="muted">Discover popular music videos, artists and audience interest worldwide.</p>
 <p class="small">Powered by YouTube Data API v3 | Vibeworldwide</p>
 </div>
 </main>
+
 <script>
+const countries=[
+ {code:"US",name:"United States"},
+ {code:"IN",name:"India"},
+ {code:"GB",name:"United Kingdom"},
+ {code:"KR",name:"South Korea"},
+ {code:"JP",name:"Japan"},
+ {code:"BR",name:"Brazil"}
+];
+
+function addCountry(name,items){
+ const section=document.createElement("section");
+ section.className="country";
+
+ const heading=document.createElement("h2");
+ heading.textContent="🌍 "+name;
+ section.appendChild(heading);
+
+ if(!items.length){
+  const msg=document.createElement("p");
+  msg.className="muted";
+  msg.textContent="No music videos found.";
+  section.appendChild(msg);
+  return section;
+ }
+
+ const grid=document.createElement("div");
+ grid.className="grid";
+
+ items.forEach((video,index)=>{
+  const s=video.snippet||{};
+  const stats=video.statistics||{};
+  const item=document.createElement("article");
+  item.className="video";
+
+  const img=document.createElement("img");
+  img.src=s.thumbnails?.medium?.url||s.thumbnails?.default?.url||"";
+  img.alt="Video thumbnail";
+  img.loading="lazy";
+
+  const info=document.createElement("div");
+  info.className="info";
+
+  const title=document.createElement("h3");
+  title.textContent=(index+1)+". "+(s.title||"Untitled");
+
+  const channel=document.createElement("p");
+  channel.textContent=s.channelTitle||"Unknown artist";
+
+  const count=document.createElement("p");
+  count.textContent="▶ "+Number(stats.viewCount||0).toLocaleString()+" views";
+
+  const link=document.createElement("a");
+  link.href="https://www.youtube.com/watch?v="+encodeURIComponent(video.id);
+  link.target="_blank";
+  link.rel="noopener";
+  link.textContent="Watch on YouTube ↗";
+
+  info.append(title,channel,count,link);
+  item.append(img,info);
+  grid.appendChild(item);
+ });
+
+ section.appendChild(grid);
+ return section;
+}
+
+async function fetchCountry(country,key){
+ const url=new URL("https://www.googleapis.com/youtube/v3/videos");
+ url.search=new URLSearchParams({
+  part:"snippet,statistics",
+  chart:"mostPopular",
+  regionCode:country.code,
+  videoCategoryId:"10",
+  maxResults:"10",
+  key:key
+ }).toString();
+
+ const response=await fetch(url);
+ const data=await response.json();
+
+ if(!response.ok){
+  throw new Error(data.error?.message||"YouTube API request failed");
+ }
+ return data.items||[];
+}
+
 async function loadTrends(){
- const key=document.getElementById('apiKey').value.trim();
- const region=document.getElementById('region').value;
- const status=document.getElementById('status');
- const results=document.getElementById('results');
- const button=document.getElementById('explore');
+ const key=document.getElementById("apiKey").value.trim();
+ const region=document.getElementById("region").value;
+ const status=document.getElementById("status");
+ const results=document.getElementById("results");
+ const button=document.getElementById("explore");
 
  if(!key){
-  status.textContent='Please enter your API key.';
+  status.textContent="Please enter your YouTube API key.";
   return;
  }
 
  button.disabled=true;
- status.textContent='Fetching YouTube music trends...';
- results.innerHTML='';
+ results.replaceChildren();
 
- const country=region==='GLOBAL'?'US':region;
- const url=new URL('https://www.googleapis.com/youtube/v3/videos');
- url.search=new URLSearchParams({
-  part:'snippet,statistics',
-  chart:'mostPopular',
-  regionCode:country,
-  videoCategoryId:'10',
-  maxResults:'25',
-  key:key
- }).toString();
+ const selected=region==="GLOBAL"
+  ?countries
+  :[{code:region,name:document.getElementById("region").selectedOptions[0].text}];
+
+ let completed=0;
+ let failed=0;
 
  try{
-  const response=await fetch(url);
-  const data=await response.json();
+  for(const country of selected){
+   status.textContent="Loading "+country.name+
+    "... ("+completed+"/"+selected.length+")";
 
-  if(!response.ok){
-   throw new Error(data.error?.message||'YouTube API request failed');
+   try{
+    const items=await fetchCountry(country,key);
+    results.appendChild(addCountry(country.name,items));
+   }catch(error){
+    failed++;
+    const section=document.createElement("section");
+    section.className="country";
+    const heading=document.createElement("h2");
+    heading.textContent="🌍 "+country.name;
+    const msg=document.createElement("p");
+    msg.className="muted";
+    msg.textContent="Could not load: "+error.message;
+    section.append(heading,msg);
+    results.appendChild(section);
+   }
+
+   completed++;
   }
 
-  if(!data.items||data.items.length===0){
-   status.textContent='No music videos found for this region.';
-   return;
-  }
-
-  status.textContent='LIVE RESULTS — '+data.items.length+' MUSIC VIDEOS | '+country;
-
-  data.items.forEach((video,index)=>{
-   const s=video.snippet;
-   const stats=video.statistics||{};
-   const views=Number(stats.viewCount||0).toLocaleString();
-   const thumb=s.thumbnails?.medium?.url||s.thumbnails?.default?.url||'';
-   const item=document.createElement('div');
-   item.className='video';
-
-   const img=document.createElement('img');
-   img.src=thumb;
-   img.alt='Video thumbnail';
-
-   const info=document.createElement('div');
-   const title=document.createElement('h3');
-   title.textContent=(index+1)+'. '+s.title;
-
-   const channel=document.createElement('p');
-   channel.textContent=s.channelTitle;
-
-   const count=document.createElement('p');
-   count.textContent='Views: '+views;
-
-   const link=document.createElement('a');
-   link.href='https://www.youtube.com/watch?v='+video.id;
-   link.target='_blank';
-   link.rel='noopener';
-   link.textContent='Watch on YouTube ↗';
-
-   info.append(title,channel,count,link);
-   item.append(img,info);
-   results.appendChild(item);
-  });
-
- }catch(error){
-  status.textContent='ERROR: '+error.message;
+  status.textContent="COMPLETED — "+completed+
+   " countries checked. "+failed+
+   " countries failed. Results show YouTube popular music-category videos.";
  }finally{
   button.disabled=false;
  }
