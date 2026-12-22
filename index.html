@@ -25,11 +25,13 @@ button:disabled{opacity:.55;cursor:wait}
 .output h3{color:#c5b5ff}
 .output p{font-size:13px;line-height:1.7;white-space:pre-wrap}
 .scoreButton{background:#bd6af0;border:1px solid #e0b5ff}
+.productionButton{background:#168b83;border:1px solid #56d5c8}
 .scoreIntro{background:#25203e;border:1px solid #7356a5;padding:14px;border-radius:10px;margin:12px 0}
 .winner{background:#292044;border:2px solid #bd91ff;padding:16px;border-radius:12px;margin:14px 0}
 .winner h3{color:#e0c7ff}
 .evidence{background:#102b35;border:1px solid #287080;padding:13px;border-radius:9px;margin:12px 0}
 .evidence a{color:#9ce8ff}
+.stage{border-left:4px solid #9c7aff;padding:10px 14px;margin:16px 0;background:#171d32;border-radius:7px}
 </style>
 </head>
 <body>
@@ -144,16 +146,36 @@ button:disabled{opacity:.55;cursor:wait}
 <div id="viralResult"></div>
 
 <div class="scoreIntro">
-<h3>🏆 VIBE AI — VIRAL SCORE & FINAL SONG SELECTOR</h3>
-<p class="muted">Evaluate all three concepts, give each a five-star rating, rank them and select one final winner.</p>
+<h3>🏆 VIBE AI — TWO-STAGE A&R SYSTEM</h3>
+<p class="muted">
+Stage 1: Evaluate all three concepts, calculate five-star ratings, rank them and select one winner.
+<br><br>
+Stage 2: Generate the winner's complete production blueprint and independent release strategy in a separate AI request.
+</p>
+</div>
+
+<div class="stage">
+<b>STAGE 1 — A&R EVALUATION</b>
+<p class="muted">Three song ratings, six category scores, YouTube market evidence, ranking and final winner.</p>
 </div>
 
 <button id="scoreButton" class="scoreButton" onclick="scoreViralIdeas()" disabled>
-SCORE 3 IDEAS & SELECT FINAL WINNER
+STAGE 1 — SCORE 3 IDEAS & SELECT WINNER
 </button>
 <div id="scoreStatus" class="muted"></div>
 <div id="marketEvidenceStatus" class="muted"></div>
 <div id="scoreResult"></div>
+
+<div class="stage">
+<b>STAGE 2 — COMPLETE PRODUCTION & RELEASE STRATEGY</b>
+<p class="muted">Detailed sound design, instruments, bass, drums, vocal direction, arrangement, Suno AI prompt, visual identity and release rollout.</p>
+</div>
+
+<button id="productionButton" class="productionButton" onclick="generateProductionPlan()" disabled>
+STAGE 2 — GENERATE COMPLETE PRODUCTION & RELEASE PLAN
+</button>
+<div id="productionStatus" class="muted"></div>
+<div id="productionResult"></div>
 </div>
 
 <div class="card">
@@ -180,8 +202,11 @@ const countries=[
 
 let allVideos=[];
 let lastViralIdeas="";
+let lastStageOneReport="";
 let lastMarketEvidence=[];
 let lastMarketEvidenceError="";
+let selectedWinnerMarket="";
+let selectedWinnerGenre="";
 
 function formatNumber(n){
 return Number(n||0).toLocaleString("en-US");
@@ -218,14 +243,11 @@ if(!response.ok)throw new Error(data.error?.message||"YouTube API request failed
 return (data.items||[]).map(v=>({...v,countryName:country.name}));
 }
 
-/* REAL GENRE-SPECIFIC YOUTUBE MARKET RESEARCH */
 async function fetchGenreMarketEvidence(country,genre,key){
 const searchGenre=genre==="Surprise Me — AI Selects"?"electronic music":genre;
 const query=searchGenre+" music";
 
-const publishedAfter=new Date(
-Date.now()-90*24*60*60*1000
-).toISOString();
+const publishedAfter=new Date(Date.now()-90*24*60*60*1000).toISOString();
 
 const params=new URLSearchParams({
 part:"snippet",
@@ -238,26 +260,14 @@ maxResults:"15",
 key:key
 });
 
-if(country!=="Global"){
-params.set("regionCode",country);
-}
+if(country!=="Global")params.set("regionCode",country);
 
-const searchResponse=await fetch(
-"https://www.googleapis.com/youtube/v3/search?"+params.toString()
-);
-
+const searchResponse=await fetch("https://www.googleapis.com/youtube/v3/search?"+params.toString());
 const searchData=await searchResponse.json();
 
-if(!searchResponse.ok){
-throw new Error(
-searchData.error?.message||"YouTube genre search failed"
-);
-}
+if(!searchResponse.ok)throw new Error(searchData.error?.message||"YouTube genre search failed");
 
-const ids=(searchData.items||[])
-.map(item=>item.id?.videoId)
-.filter(Boolean);
-
+const ids=(searchData.items||[]).map(item=>item.id?.videoId).filter(Boolean);
 if(!ids.length)return [];
 
 const detailParams=new URLSearchParams({
@@ -266,26 +276,16 @@ id:ids.join(","),
 key:key
 });
 
-const detailResponse=await fetch(
-"https://www.googleapis.com/youtube/v3/videos?"+detailParams.toString()
-);
-
+const detailResponse=await fetch("https://www.googleapis.com/youtube/v3/videos?"+detailParams.toString());
 const detailData=await detailResponse.json();
 
-if(!detailResponse.ok){
-throw new Error(
-detailData.error?.message||"YouTube statistics unavailable"
-);
-}
+if(!detailResponse.ok)throw new Error(detailData.error?.message||"YouTube statistics unavailable");
 
 return (detailData.items||[]).map(video=>{
 const views=Number(video.statistics?.viewCount||0);
 const likes=Number(video.statistics?.likeCount||0);
 const publishedAt=video.snippet.publishedAt;
-const ageDays=Math.max(
-1,
-(Date.now()-new Date(publishedAt).getTime())/86400000
-);
+const ageDays=Math.max(1,(Date.now()-new Date(publishedAt).getTime())/86400000);
 
 return {
 title:video.snippet.title,
@@ -294,8 +294,7 @@ published:publishedAt.slice(0,10),
 views:views,
 likes:likes||null,
 viewsPerDay:Math.round(views/ageDays),
-likeRate:likes&&views?
-Number((likes/views*100).toFixed(2)):null,
+likeRate:likes&&views?Number((likes/views*100).toFixed(2)):null,
 url:"https://www.youtube.com/watch?v="+video.id
 };
 }).sort((a,b)=>b.viewsPerDay-a.viewsPerDay);
@@ -381,6 +380,7 @@ const h=document.createElement("h3");
 h.textContent=heading;
 const p=document.createElement("p");
 p.textContent=value;
+
 const btn=document.createElement("button");
 btn.textContent="COPY";
 btn.onclick=async()=>{
@@ -391,6 +391,7 @@ btn.textContent="COPIED!";
 btn.textContent="Select text to copy";
 }
 };
+
 box.append(h,p,btn);
 parent.appendChild(box);
 }
@@ -441,7 +442,7 @@ button.textContent="GENERATE WITH REAL AI";
 }
 }
 
-// GENERATE THREE ORIGINAL SONG IDEAS
+// STAGE 1: GENERATE EXACTLY THREE IDEAS
 async function generateViralIdeas(){
 const country=document.getElementById("viralCountry").value;
 const genre=document.getElementById("viralGenre").value;
@@ -452,6 +453,7 @@ const button=document.getElementById("viralButton");
 const status=document.getElementById("viralStatus");
 const output=document.getElementById("viralResult");
 const scoreButton=document.getElementById("scoreButton");
+const productionButton=document.getElementById("productionButton");
 
 const trendData=allVideos.length?
 allVideos.slice().sort((a,b)=>getViewsPerDay(b)-getViewsPerDay(a)).slice(0,20).map(v=>
@@ -461,13 +463,19 @@ v.countryName+" | "+v.snippet.title+" | "+detectGenre(v.snippet.title)
 
 button.disabled=true;
 scoreButton.disabled=true;
+productionButton.disabled=true;
 button.textContent="GENERATING THREE SONG IDEAS...";
 status.textContent="Creating three original song concepts...";
 output.replaceChildren();
+
 document.getElementById("scoreStatus").textContent="";
 document.getElementById("marketEvidenceStatus").textContent="";
 document.getElementById("scoreResult").replaceChildren();
+document.getElementById("productionStatus").textContent="";
+document.getElementById("productionResult").replaceChildren();
+
 lastViralIdeas="";
+lastStageOneReport="";
 lastMarketEvidence=[];
 lastMarketEvidenceError="";
 
@@ -508,9 +516,8 @@ heading.textContent="🚀 THREE ORIGINAL VIBE AI SONG IDEAS";
 output.appendChild(heading);
 addAISection(output,"YOUR THREE SONG CONCEPTS",ideas);
 
-status.textContent="Song concepts generated. You can now score all three and select the final winner.";
+status.textContent="Three concepts generated. Stage 1 A&R evaluation is ready.";
 scoreButton.disabled=false;
-document.getElementById("scoreStatus").textContent="Ready to evaluate all three concepts.";
 
 }catch(error){
 status.textContent="Generation error: "+error.message;
@@ -520,7 +527,7 @@ button.textContent="GENERATE 3 VIRAL SONG IDEAS";
 }
 }
 
-// FORMAT REAL YOUTUBE RESEARCH FOR THE AI
+// FORMAT REAL YOUTUBE RESEARCH
 function formatMarketEvidence(videos){
 if(!videos.length){
 return "NO VERIFIED YOUTUBE GENRE RESEARCH DATA AVAILABLE. Do not pretend that market research was completed. Market Fit must be labelled provisional and its evidence limitation must be stated.";
@@ -533,18 +540,19 @@ return videos.map((v,i)=>
 "\nPublished: "+v.published+
 "\nViews: "+formatNumber(v.views)+
 "\nLikes: "+(v.likes===null?"Not publicly available":formatNumber(v.likes))+
-"\nEstimated views per day: "+formatNumber(v.viewsPerDay)+
+"\nEstimated lifetime-average views per day: "+formatNumber(v.viewsPerDay)+
 "\nLike/view ratio: "+(v.likeRate===null?"Unavailable":v.likeRate+"%")+
 "\nURL: "+v.url
 ).join("\n\n");
 }
 
-// SCORE ALL THREE AND SELECT ONE FINAL SONG
+// STAGE 1: SCORE, RANK AND SELECT WINNER ONLY
 async function scoreViralIdeas(){
 const button=document.getElementById("scoreButton");
 const status=document.getElementById("scoreStatus");
 const evidenceStatus=document.getElementById("marketEvidenceStatus");
 const output=document.getElementById("scoreResult");
+const productionButton=document.getElementById("productionButton");
 
 const ideas=String(lastViralIdeas||"").trim();
 
@@ -560,109 +568,95 @@ const audience=document.getElementById("viralAudience").value;
 const key=document.getElementById("apiKey").value.trim();
 
 button.disabled=true;
-button.textContent="RESEARCHING MARKET & RATING SONGS...";
-status.textContent="Preparing A&R evaluation...";
+productionButton.disabled=true;
+button.textContent="RESEARCHING & EVALUATING...";
+status.textContent="Preparing Stage 1 A&R evaluation...";
 evidenceStatus.textContent="";
 output.replaceChildren();
 
+lastStageOneReport="";
 lastMarketEvidence=[];
 lastMarketEvidenceError="";
 
 try{
-// Fetch fresh, genre-specific YouTube evidence for this evaluation.
 if(key){
 evidenceStatus.textContent="Researching recent YouTube videos for "+genre+" in "+country+"...";
 
 try{
 lastMarketEvidence=await fetchGenreMarketEvidence(country,genre,key);
 if(lastMarketEvidence.length){
-evidenceStatus.textContent="YouTube research found "+lastMarketEvidence.length+" relevant video records. Preparing evidence-based scoring...";
+evidenceStatus.textContent="YouTube research found "+lastMarketEvidence.length+" video records. Preparing evidence-based scoring...";
 }else{
 lastMarketEvidenceError="The YouTube search returned no matching videos.";
-evidenceStatus.textContent="No matching videos found. Market Fit will be marked provisional.";
+evidenceStatus.textContent="No matching videos found. Market Fit will be provisional.";
 }
 }catch(researchError){
 lastMarketEvidenceError=researchError.message;
-evidenceStatus.textContent="YouTube research unavailable: "+researchError.message+". AI scoring will disclose this limitation.";
+evidenceStatus.textContent="YouTube research unavailable: "+researchError.message+". Market Fit will be provisional.";
 }
 }else{
 lastMarketEvidenceError="YouTube API key was not entered.";
-evidenceStatus.textContent="No YouTube API key entered. Market Fit will be provisional, not verified.";
+evidenceStatus.textContent="No YouTube API key entered. Market Fit will be provisional.";
 }
 
 const evidenceText=formatMarketEvidence(lastMarketEvidence);
 
 const scoringPrompt=
-"Act as a world-class international music A&R executive, record label decision-maker and creative music producer for Vibeworldwide.\n"+
-"Evaluate the THREE exact song concepts supplied below. Do not ask the user to paste concepts. Do not invent replacement concepts.\n\n"+
+"Act as a world-class international music A&R executive for Vibeworldwide.\n"+
+"STAGE 1 ONLY: Evaluate the THREE exact song concepts supplied below. Do not ask the user to paste concepts. Do not invent replacement concepts.\n"+
+"Do not generate a production blueprint, instruments list, Suno prompt, release strategy or marketing calendar in this stage. Those will be generated in a separate second request.\n\n"+
 "TARGET MARKET: "+country+"\n"+
 "GENRE: "+genre+"\n"+
 "TARGET AUDIENCE: "+audience+"\n\n"+
-"REAL YOUTUBE MARKET RESEARCH:\n"+
-"Research period: Recent 90 days.\n"+
+"REAL YOUTUBE MARKET RESEARCH — RECENT 90 DAYS:\n"+
 "Search market: "+country+"\n"+
 "Search genre: "+genre+"\n"+
-"Research error or limitation: "+(lastMarketEvidenceError||"None")+"\n\n"+
-"VERIFIED VIDEO RECORDS RETURNED BY YOUTUBE DATA API:\n"+
-evidenceText+"\n\n"+
-"HOW TO USE THE EVIDENCE:\n"+
-"1. Use the supplied YouTube video records as observed public platform signals, not as proof of total market demand.\n"+
-"2. Compare the actual titles and genre relevance with the three song concepts.\n"+
-"3. Consider views, estimated views per day, public likes, like/view ratios and publication dates where available.\n"+
-"4. Do not invent missing statistics, listener numbers, growth rates, chart positions or audience research.\n"+
-"5. Views per day is a rough lifetime-average estimate, not actual daily growth.\n"+
-"6. Like/view ratio is not a complete engagement rate. Comments and watch time are not supplied.\n"+
-"7. YouTube search results are a limited sample influenced by search ranking and query relevance.\n"+
-"8. If the research is empty or unavailable, clearly say that no usable YouTube evidence was available. Do not describe AI guesses as verified research.\n"+
-"9. If evidence is limited or weakly relevant, use cautious Market Fit scores and explain the limitation.\n"+
-"10. Do not claim that a high-view video proves demand for a proposed unreleased song.\n\n"+
-"PROFESSIONAL SCORING RUBRIC — TOTAL 100 POINTS:\n"+
-"Originality and distinctive identity: maximum 20.\n"+
+"Research limitation: "+(lastMarketEvidenceError||"None")+"\n"+
+"VIDEO RECORDS:\n"+evidenceText+"\n\n"+
+"EVIDENCE RULES:\n"+
+"1. Use records as observed public platform signals, not proof of total market demand.\n"+
+"2. Compare actual video titles and genre relevance with each proposed concept.\n"+
+"3. Do not invent missing statistics, listener numbers, growth rates, chart positions or audience research.\n"+
+"4. Views per day is a lifetime-average estimate, NOT actual daily growth.\n"+
+"5. Like/view ratio is not a complete engagement rate.\n"+
+"6. YouTube search results are a limited sample influenced by search ranking and query relevance.\n"+
+"7. If research is empty or unavailable, label Market Fit PROVISIONAL — NO USABLE YOUTUBE EVIDENCE.\n"+
+"8. Never claim a high-view video proves demand for an unreleased song.\n\n"+
+"SCORING RUBRIC — TOTAL 100:\n"+
+"Originality: maximum 20.\n"+
 "Hook and Memorability: maximum 20.\n"+
-"Market Fit: maximum 20. Use YouTube evidence where available. If evidence is unavailable, give a provisional estimate and disclose it.\n"+
+"Market Fit: maximum 20.\n"+
 "Production Potential: maximum 15.\n"+
 "Video and Visual Potential: maximum 15.\n"+
 "Vibeworldwide Brand Fit: maximum 10.\n"+
-"The six category scores MUST add up exactly to the Total Score out of 100.\n\n"+
-"FIXED STAR RATING CONVERSION:\n"+
+"The six category scores MUST add up exactly to the total score.\n\n"+
+"FIXED STAR CONVERSION:\n"+
 "90–100 = ⭐⭐⭐⭐⭐ (5/5)\n"+
 "80–89 = ⭐⭐⭐⭐☆ (4/5)\n"+
 "70–79 = ⭐⭐⭐☆☆ (3/5)\n"+
 "60–69 = ⭐⭐☆☆☆ (2/5)\n"+
 "0–59 = ⭐☆☆☆☆ (1/5)\n"+
-"Never assign stars independently. Calculate stars strictly from the final score.\n\n"+
+"Calculate stars strictly from the final score.\n\n"+
 "PART 1 — INDIVIDUAL SONG RATINGS:\n"+
-"For EACH of the three concepts provide:\n"+
-"1. Exact song title.\n"+
-"2. Five-star rating and total score out of 100.\n"+
-"3. All six category scores and their maximum points.\n"+
-"4. Strongest qualities, weaknesses and one specific improvement.\n"+
-"5. Market Fit Evidence: identify relevant supplied video titles, channels, dates and observed signals. Include clickable YouTube URLs where relevant.\n"+
-"6. Explain why the evidence is relevant or not relevant to this concept.\n"+
-"7. State confidence as High, Medium or Low, with a reason. Do not use High confidence for a tiny or weakly relevant sample.\n"+
-"8. If no research is available, label the Market Fit assessment PROVISIONAL — NO USABLE YOUTUBE EVIDENCE.\n\n"+
+"For each of the THREE exact concepts provide title, stars, total score, all six category scores, strengths, weaknesses and one specific improvement.\n"+
+"Include relevant YouTube evidence titles, channels, dates, observed views and clickable URLs where available.\n"+
+"Explain evidence relevance and confidence. Use High, Medium or Low confidence with a reason. Never use High confidence for a tiny or weakly relevant sample.\n"+
+"If research is unavailable, label Market Fit provisional.\n\n"+
 "PART 2 — FINAL RANKING:\n"+
-"Rank all three concepts from highest to lowest numerical score. Show title, stars and score.\n\n"+
+"Rank all three concepts in descending numerical score order. Show title, stars and score.\n\n"+
 "PART 3 — FINAL WINNER:\n"+
-"Select exactly ONE highest-scoring concept. Its title, score and stars must match the ranking and individual rating. Explain its creative advantage and target market, distinguishing evidence from recommendations.\n\n"+
-"PART 4 — FINAL SONG BLUEPRINT:\n"+
-"Give the winner's genre, subgenre, BPM, energy, mood, arrangement, instruments, bass, drums, signature sound, vocal approach, ready-to-use Suno AI style prompt, original hook and recommended first release version.\n\n"+
-"PART 5 — RELEASE STRATEGY:\n"+
-"Give a practical independent-artist release plan including short-form video idea, teaser strategy, visual identity and suggested audience. Do not claim guaranteed results.\n\n"+
-"QUALITY CONTROL BEFORE RESPONDING:\n"+
-"- Add the six category scores and verify the total for each song.\n"+
-"- Verify the star rating using the fixed conversion table.\n"+
-"- Rank songs in descending score order.\n"+
-"- Select the highest-scoring song as the winner.\n"+
-"- Make the winner's title, rating and score identical everywhere.\n"+
-"- Never fabricate YouTube evidence.\n"+
-"- Label estimates and limitations honestly.\n\n"+
-"THE THREE EXACT SONG CONCEPTS:\n\n"+
-ideas+
-"\n\nEND OF CONCEPTS. Evaluate all three and select one final winner.";
+"Select exactly ONE highest-scoring concept. Its title, score and stars must match everywhere. Explain its creative advantage and target-market alignment, separating evidence from recommendations.\n"+
+"At the end write this exact marker on its own line:\n"+
+"FINAL_WINNER: [exact winning song title]\n"+
+"FINAL_SCORE: [score]/100\n"+
+"FINAL_STARS: [star rating]\n\n"+
+"QUALITY CONTROL:\n"+
+"Verify all category sums, star conversions, ranking and winner before responding.\n"+
+"Do not add Parts 4 or 5 in this stage.\n\n"+
+"THE THREE EXACT SONG CONCEPTS:\n"+ideas;
 
 const result=await callStrategist({
-genre:"Professional A&R evaluation with strict five-star ratings, YouTube evidence and final song selection",
+genre:"A&R scoring and song selection",
 theme:scoringPrompt,
 trends:evidenceText
 });
@@ -671,35 +665,26 @@ if(!result||String(result).trim().length<100){
 throw new Error("AI returned an incomplete evaluation.");
 }
 
-status.textContent="All three songs evaluated. Final A&R winner selected.";
+lastStageOneReport=String(result).trim();
 
 const winnerBox=document.createElement("div");
 winnerBox.className="winner";
-
 const winnerHeading=document.createElement("h3");
-winnerHeading.textContent="🏆 FINAL SONG SELECTION";
-
+winnerHeading.textContent="🏆 STAGE 1 — A&R EVALUATION COMPLETE";
 const winnerText=document.createElement("p");
-winnerText.textContent="Complete A&R report with five-star ratings, real YouTube market evidence, ranking, final winner, Suno blueprint and release strategy.";
-
+winnerText.textContent="Three songs evaluated. Review the ratings, ranking and final winner below. Then proceed to Stage 2 for the complete production and release plan.";
 winnerBox.append(winnerHeading,winnerText);
 output.appendChild(winnerBox);
 
 if(lastMarketEvidence.length){
 const evidenceBox=document.createElement("div");
 evidenceBox.className="evidence";
-
 const evidenceHeading=document.createElement("h3");
 evidenceHeading.textContent="📊 YOUTUBE MARKET RESEARCH";
 evidenceBox.appendChild(evidenceHeading);
 
 const evidenceDescription=document.createElement("p");
-evidenceDescription.textContent=
-"Search market: "+country+
-" | Genre: "+genre+
-" | Research period: Last 90 days"+
-" | Video records: "+lastMarketEvidence.length+
-". Public YouTube statistics are observations, not proof of total market demand.";
+evidenceDescription.textContent="Search market: "+country+" | Genre: "+genre+" | Research period: Last 90 days | Video records: "+lastMarketEvidence.length+". Public YouTube statistics are observations, not proof of total market demand.";
 evidenceBox.appendChild(evidenceDescription);
 
 lastMarketEvidence.forEach((v,i)=>{
@@ -713,32 +698,140 @@ item.appendChild(link);
 
 const details=document.createElement("div");
 details.className="small";
-details.textContent=
-v.channel+" | Published: "+v.published+
-" | Views: "+formatNumber(v.views)+
-" | Likes: "+(v.likes===null?"Not public":formatNumber(v.likes))+
-" | Estimated views/day: "+formatNumber(v.viewsPerDay)+
-" | Like/view: "+(v.likeRate===null?"Unavailable":v.likeRate+"%");
+details.textContent=v.channel+" | Published: "+v.published+" | Views: "+formatNumber(v.views)+" | Likes: "+(v.likes===null?"Not public":formatNumber(v.likes))+" | Estimated lifetime-average views/day: "+formatNumber(v.viewsPerDay)+" | Like/view: "+(v.likeRate===null?"Unavailable":v.likeRate+"%");
 item.appendChild(details);
 evidenceBox.appendChild(item);
 });
-
 output.appendChild(evidenceBox);
 }else{
 const warning=document.createElement("div");
 warning.className="output";
-warning.textContent=
-"⚠️ No usable YouTube market evidence was retrieved. The AI report must treat Market Fit as provisional, not verified research. Reason: "+(lastMarketEvidenceError||"No matching results.");
+warning.textContent="⚠️ No usable YouTube market evidence was retrieved. Market Fit must be treated as provisional. Reason: "+(lastMarketEvidenceError||"No matching results.");
 output.appendChild(warning);
 }
 
-addAISection(output,"🏆 VIBE AI — FIVE-STAR A&R REPORT",result);
+addAISection(output,"🏆 VIBE AI — STAGE 1 A&R REPORT",lastStageOneReport);
+
+selectedWinnerMarket=country;
+selectedWinnerGenre=genre;
+
+status.textContent="Stage 1 complete! Three songs scored, ranked and one winner selected.";
+productionButton.disabled=false;
 
 }catch(error){
-status.textContent="Scoring error: "+error.message;
+status.textContent="Stage 1 error: "+error.message;
+lastStageOneReport="";
+productionButton.disabled=true;
 }finally{
 button.disabled=false;
-button.textContent="SCORE 3 IDEAS & SELECT FINAL WINNER";
+button.textContent="STAGE 1 — SCORE 3 IDEAS & SELECT WINNER";
+}
+}
+
+// STAGE 2: GENERATE WINNER'S COMPLETE PRODUCTION AND RELEASE PLAN
+async function generateProductionPlan(){
+const button=document.getElementById("productionButton");
+const status=document.getElementById("productionStatus");
+const output=document.getElementById("productionResult");
+
+if(!lastStageOneReport||lastStageOneReport.length<100){
+status.textContent="Please complete Stage 1 first.";
+return;
+}
+
+button.disabled=true;
+button.textContent="BUILDING COMPLETE PRODUCTION PLAN...";
+status.textContent="Stage 2: Creating the winner's detailed production blueprint and release strategy...";
+output.replaceChildren();
+
+const evidenceText=formatMarketEvidence(lastMarketEvidence);
+
+const productionPrompt=
+"Act as an elite electronic music producer, sound designer, mixing consultant, label A&R director and independent music release strategist for Vibeworldwide.\n"+
+"THIS IS STAGE 2 — CREATE THE COMPLETE PRODUCTION AND RELEASE PLAN FOR THE WINNER SELECTED IN THE STAGE 1 REPORT BELOW.\n\n"+
+"IMPORTANT WINNER RULES:\n"+
+"1. Read the Stage 1 report carefully.\n"+
+"2. Identify the exact FINAL_WINNER title, score and star rating from its final winner section and marker.\n"+
+"3. Create the plan ONLY for that winner. Do not select a different song.\n"+
+"4. Repeat the exact winner title in the heading.\n"+
+"5. Do not redo the three-song evaluation or ranking.\n"+
+"6. Do not ask the user questions. Make sensible professional recommendations where details are missing.\n"+
+"7. Be detailed, practical and production-ready. Do not stop after a short summary.\n\n"+
+"TARGET MARKET: "+selectedWinnerMarket+"\n"+
+"GENRE FOCUS: "+selectedWinnerGenre+"\n"+
+"YOUTUBE EVIDENCE FROM STAGE 1:\n"+evidenceText+"\n\n"+
+"STAGE 1 A&R REPORT — USE THIS TO IDENTIFY THE WINNER:\n"+lastStageOneReport+"\n\n"+
+"CREATE THESE SECTIONS:\n\n"+
+"PART 1 — WINNER CONFIRMATION:\n"+
+"Exact song title, Stage 1 score, star rating, genre, subgenre and a short explanation of why this concept was selected. Do not change its score or rating.\n\n"+
+"PART 2 — COMPLETE MUSIC PRODUCTION BLUEPRINT:\n"+
+"A. Genre, subgenre, BPM, key/scale recommendation, energy level and mood.\n"+
+"B. Target duration and complete timestamped arrangement from intro to outro. Include intro, first build, first drop, breakdown, second build, second drop, bridge or variation and outro. Give realistic timestamps and total duration.\n"+
+"C. Instruments and sound palette: kick, clap/snare, hi-hats, percussion, bass, sub-bass, synths, arpeggios, pads, drones, FX, risers, impacts and transitions. Explain the role of each.\n"+
+"D. Bass and drum design: groove, kick character, sidechain, low-end layering, rhythmic movement and energy progression.\n"+
+"E. Signature sound: identify the memorable sonic identity that makes this track recognizable. Explain how to create it.\n"+
+"F. Vocal approach: amount of lyrics, vocal texture, processing, placement, repetition and exact original short hook phrase. If instrumental, explain the recurring sonic hook instead.\n"+
+"G. First drop versus second drop: explain specific differences in rhythm, layers, melody, energy and impact. The second drop must develop the first, not merely add random layers.\n"+
+"H. Mixing and mastering direction: low-end clarity, stereo width, dynamics, loudness considerations, transitions and club translation. Do not invent exact mastering measurements as universal rules.\n"+
+"I. Recommended first release version: single edit, extended mix or both, with reasons.\n\n"+
+"PART 3 — READY-TO-USE SUNO AI PROMPTS:\n"+
+"Provide one detailed Suno style prompt ready to copy. Include genre, BPM, mood, instruments, sound design, arrangement, vocal direction and production character.\n"+
+"Provide a separate concise lyrics/vocal prompt. If minimal lyrics are best, explicitly request minimal lyrics and sound-led storytelling. Keep prompts original and avoid naming other artists as imitation targets.\n\n"+
+"PART 4 — MUSIC VIDEO AND VISUAL IDENTITY:\n"+
+"Give a visual concept, colour palette, main character or visual motif, scene progression, thumbnail concept, title treatment and visualizer direction suitable for Vibeworldwide. Make it achievable for an independent artist.\n\n"+
+"PART 5 — COMPLETE INDEPENDENT RELEASE STRATEGY:\n"+
+"A. Recommended release preparation timeline with practical weekly stages.\n"+
+"B. Pre-release teaser plan with suggested short-form video concepts.\n"+
+"C. Release-day YouTube plan: title direction, description elements, thumbnail, pinned comment and call to action.\n"+
+"D. Post-release plan for the first four weeks, with a practical weekly content schedule.\n"+
+"E. Short-form content ideas for YouTube Shorts, Instagram Reels and TikTok, where available.\n"+
+"F. Audience targeting: listener communities, relevant electronic music niches, DJs, curators and channels to research. Do not invent endorsements or promise placements.\n"+
+"G. Organic promotion strategy for an independent artist with a limited or zero budget.\n"+
+"H. Performance tracking: views, click-through rate, retention, saves, comments and audience geography where available. Explain what to learn from the results.\n"+
+"I. Risks and practical improvements before release.\n\n"+
+"PART 6 — FINAL PRODUCER CHECKLIST:\n"+
+"Give a concise checklist of the most important actions before the track is finalized and released.\n\n"+
+"FINAL QUALITY RULES:\n"+
+"- Be specific to the selected winning song, not generic advice.\n"+
+"- Keep the title, genre and creative identity consistent with Stage 1.\n"+
+"- Provide concrete sound-design and arrangement details.\n"+
+"- Give a genuinely usable Suno prompt.\n"+
+"- Include a realistic release plan, not guaranteed viral claims.\n"+
+"- Do not fabricate market statistics or claim that YouTube views guarantee success.\n"+
+"- Complete every requested part. Do not end midway through the instruments list or release plan.\n"+
+"- Use clear headings and concise but sufficiently detailed explanations.\n";
+
+try{
+const result=await callStrategist({
+genre:"Complete music production blueprint and independent release strategy",
+theme:productionPrompt,
+trends:evidenceText
+});
+
+if(!result||String(result).trim().length<300){
+throw new Error("The production response appears incomplete. Please try again.");
+}
+
+const plan=String(result).trim();
+
+const winnerBox=document.createElement("div");
+winnerBox.className="winner";
+const heading=document.createElement("h3");
+heading.textContent="🎧 STAGE 2 — COMPLETE PRODUCTION & RELEASE PLAN";
+const description=document.createElement("p");
+description.textContent="The separate production request has completed. Review and copy the full plan below.";
+winnerBox.append(heading,description);
+output.appendChild(winnerBox);
+
+addAISection(output,"🎼 COMPLETE WINNER PRODUCTION BLUEPRINT & RELEASE STRATEGY",plan);
+
+status.textContent="Stage 2 complete! Production blueprint and release strategy generated.";
+
+}catch(error){
+status.textContent="Stage 2 error: "+error.message+". You can retry Stage 2 without generating ideas or scoring again.";
+}finally{
+button.disabled=false;
+button.textContent="STAGE 2 — GENERATE COMPLETE PRODUCTION & RELEASE PLAN";
 }
 }
 
