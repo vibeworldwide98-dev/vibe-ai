@@ -26,6 +26,8 @@ button:disabled{opacity:.55;cursor:wait}
 .output p{font-size:13px;line-height:1.7;white-space:pre-wrap}
 .scoreButton{background:#bd6af0;border:1px solid #e0b5ff}
 .scoreIntro{background:#25203e;border:1px solid #7356a5;padding:14px;border-radius:10px;margin:12px 0}
+.winner{background:#292044;border:2px solid #bd91ff;padding:16px;border-radius:12px;margin:14px 0}
+.winner h3{color:#e0c7ff}
 </style>
 </head>
 <body>
@@ -93,7 +95,7 @@ button:disabled{opacity:.55;cursor:wait}
 
 <div class="card">
 <h2>🚀 GLOBAL VIRAL SONG IDEAS</h2>
-<p class="muted">Generate exactly five original song concepts for global music markets.</p>
+<p class="muted">Generate three original song concepts for global music markets.</p>
 
 <label>Target Music Market</label>
 <select id="viralCountry">
@@ -135,17 +137,17 @@ button:disabled{opacity:.55;cursor:wait}
 <label>Creative Direction</label>
 <textarea id="viralDirection" placeholder="Dark futuristic sound, hypnotic bass, powerful drops, lyrics less and sound more..."></textarea>
 
-<button id="viralButton" onclick="generateViralIdeas()">GENERATE 5 VIRAL SONG IDEAS</button>
+<button id="viralButton" onclick="generateViralIdeas()">GENERATE 3 VIRAL SONG IDEAS</button>
 <div id="viralStatus" class="muted"></div>
 <div id="viralResult"></div>
 
 <div class="scoreIntro">
-<h3>🏆 VIBE AI — VIRAL SCORE & HIT PREDICTOR</h3>
-<p class="muted">Evaluate and rank all five generated concepts using a 100-point creative assessment. This is an AI estimate, not a guarantee of virality.</p>
+<h3>🏆 VIBE AI — VIRAL SCORE & FINAL SONG SELECTOR</h3>
+<p class="muted">Evaluate all three concepts, rank them, select one winner and create its final music blueprint.</p>
 </div>
 
 <button id="scoreButton" class="scoreButton" onclick="scoreViralIdeas()" disabled>
-PREDICT VIRAL POTENTIAL — SCORE 5 IDEAS
+SCORE 3 IDEAS & SELECT FINAL WINNER
 </button>
 <div id="scoreStatus" class="muted"></div>
 <div id="scoreResult"></div>
@@ -351,7 +353,7 @@ button.textContent="GENERATE WITH REAL AI";
 }
 }
 
-// EXACT FIVE SONG IDEAS
+// GENERATE THREE ORIGINAL SONG IDEAS
 async function generateViralIdeas(){
 const country=document.getElementById("viralCountry").value;
 const genre=document.getElementById("viralGenre").value;
@@ -371,9 +373,9 @@ v.countryName+" | "+v.snippet.title+" | "+detectGenre(v.snippet.title)
 
 const prompt=
 "Act as VIBE AI, an expert global music A&R strategist for Vibeworldwide.\n"+
-"NON-NEGOTIABLE REQUIREMENT: Generate EXACTLY FIVE (5) different original song concepts. Not 3, not 4. Exactly 5.\n"+
-"Use these exact headings: IDEA 1, IDEA 2, IDEA 3, IDEA 4, IDEA 5.\n"+
-"You must complete IDEA 1 through IDEA 5 before ending your response.\n\n"+
+"Generate EXACTLY THREE original and different song concepts. Generate only IDEA 1, IDEA 2 and IDEA 3.\n"+
+"Do not generate a fourth or fifth idea.\n"+
+"Keep each concept concise and commercially distinctive.\n\n"+
 "Market: "+country+"\n"+
 "Genre: "+genre+"\n"+
 "Audience: "+audience+"\n"+
@@ -385,14 +387,14 @@ const prompt=
 "4. BPM and mood.\n"+
 "5. Short Suno AI style prompt.\n"+
 "6. One short original vocal phrase.\n\n"+
-"Keep every idea concise. Do not write a long introduction. Do not stop after idea 3. Do not omit IDEA 4 or IDEA 5. Finish with one strongest recommendation.\n"+
-"These must be five distinct concepts, not variations of one concept.\n\n"+
+"Finish after IDEA 3. Do not add lengthy introductions.\n"+
+"Make all three concepts meaningfully different.\n\n"+
 "Trend inspiration:\n"+trendData;
 
 button.disabled=true;
 scoreButton.disabled=true;
-button.textContent="GENERATING FIVE SONG IDEAS...";
-status.textContent="Creating five original song concepts...";
+button.textContent="GENERATING THREE SONG IDEAS...";
+status.textContent="Creating three original song concepts...";
 output.replaceChildren();
 document.getElementById("scoreStatus").textContent="";
 document.getElementById("scoreResult").replaceChildren();
@@ -411,23 +413,23 @@ if(ideas.length<100)throw new Error("Incomplete AI response. Please try again.")
 lastViralIdeas=ideas;
 
 const heading=document.createElement("h3");
-heading.textContent="🚀 FIVE ORIGINAL VIBE AI SONG IDEAS";
+heading.textContent="🚀 THREE ORIGINAL VIBE AI SONG IDEAS";
 output.appendChild(heading);
-addAISection(output,"YOUR FIVE SONG CONCEPTS",ideas);
+addAISection(output,"YOUR THREE SONG CONCEPTS",ideas);
 
-status.textContent="AI response received. Check that all five ideas are present.";
+status.textContent="Song concepts generated. You can now score all three and select the final winner.";
 scoreButton.disabled=false;
-document.getElementById("scoreStatus").textContent="Ready to evaluate the generated concepts.";
+document.getElementById("scoreStatus").textContent="Ready to evaluate all three concepts.";
 
 }catch(error){
 status.textContent="Generation error: "+error.message;
 }finally{
 button.disabled=false;
-button.textContent="GENERATE 5 VIRAL SONG IDEAS";
+button.textContent="GENERATE 3 VIRAL SONG IDEAS";
 }
 }
 
-// VIRAL SCORE AND HIT PREDICTOR
+// SCORE ALL THREE AND SELECT ONE FINAL SONG
 async function scoreViralIdeas(){
 const button=document.getElementById("scoreButton");
 const status=document.getElementById("scoreStatus");
@@ -438,57 +440,108 @@ const ideas=String(visibleIdeas?.textContent?.trim()||lastViralIdeas||"").trim()
 
 if(ideas.length<100){
 status.textContent="Please generate song ideas first.";
-alert("Generate five song ideas before scoring.");
+alert("Generate song ideas before scoring.");
 return;
 }
 
 lastViralIdeas=ideas;
 
 const scoringPrompt=
-"Act as a professional international music A&R executive and hit-potential evaluator for Vibeworldwide.\n"+
-"Evaluate the EXACT FIVE song concepts included below. Do not ask the user to paste concepts. Do not invent replacement songs.\n"+
-"IMPORTANT: Score all five concepts individually. If the supplied response contains fewer than five concepts, clearly say which numbered concepts are missing instead of pretending there are five.\n\n"+
-"Target market: "+document.getElementById("viralCountry").value+"\n"+
-"Genre: "+document.getElementById("viralGenre").value+"\n"+
-"Audience: "+document.getElementById("viralAudience").value+"\n\n"+
-"Give each song a score out of 100 using this rubric:\n"+
-"Originality and identity: 20 points.\n"+
+"Act as a world-class international music A&R executive, record label decision-maker and creative music producer for Vibeworldwide.\n"+
+"Your task is to evaluate the THREE exact song concepts supplied below and choose ONE FINAL SONG for release.\n"+
+"Do not ask the user to paste concepts. The concepts are already supplied below.\n"+
+"Do not invent replacement concepts. Do not create a fake fourth idea.\n"+
+"Evaluate all three individually and completely.\n\n"+
+"TARGET MARKET: "+document.getElementById("viralCountry").value+"\n"+
+"GENRE: "+document.getElementById("viralGenre").value+"\n"+
+"TARGET AUDIENCE: "+document.getElementById("viralAudience").value+"\n\n"+
+"SCORING RUBRIC — TOTAL 100 POINTS:\n"+
+"Originality and distinctive identity: 20 points.\n"+
 "Memorable hook and listener appeal: 20 points.\n"+
-"Market and audience fit: 20 points.\n"+
-"Production and sound design: 15 points.\n"+
-"Short-form video potential: 15 points.\n"+
+"Target market and audience fit: 20 points.\n"+
+"Production and sound design potential: 15 points.\n"+
+"Short-form video and sharing potential: 15 points.\n"+
 "Vibeworldwide brand identity: 10 points.\n\n"+
-"For EACH song show exact title, rank, total score, all six category scores, strengths, weaknesses and one improvement.\n"+
-"Then give a ranked Top 5, strongest recommendation, best test market and practical release strategy.\n"+
-"Scores are subjective AI estimates, not scientifically validated predictions. Never guarantee virality, streams or revenue. Do not invent statistics.\n\n"+
-"THE FIVE SONG CONCEPTS TO EVALUATE:\n\n"+
+"PART 1 — INDIVIDUAL SONG RATINGS:\n"+
+"For EACH of the three concepts, provide:\n"+
+"Exact song title.\n"+
+"Total score out of 100.\n"+
+"All six category scores with their maximum points.\n"+
+"Two strongest qualities.\n"+
+"Main weaknesses or risks.\n"+
+"One specific improvement that could make the song stronger.\n\n"+
+"PART 2 — FINAL RANKING:\n"+
+"Rank all three songs from Rank 1 to Rank 3 based on their total scores.\n"+
+"Show a clear ranking table or numbered list with titles and scores.\n"+
+"Do not use a Top 5 because there are only three concepts.\n\n"+
+"PART 3 — FINAL WINNER:\n"+
+"Select exactly ONE winner from the three supplied concepts.\n"+
+"Write a clear heading: FINAL WINNER — RECOMMENDED FOR RELEASE.\n"+
+"Give its exact title and total score.\n"+
+"Explain why it beats the other two concepts.\n"+
+"Explain its strongest commercial and creative advantage.\n"+
+"Identify its most suitable first target market.\n"+
+"Be decisive. Do not say the user must choose.\n\n"+
+"PART 4 — FINAL SONG BLUEPRINT FOR THE WINNER:\n"+
+"Create a practical production blueprint for the winning concept only.\n"+
+"Include:\n"+
+"1. Final song title.\n"+
+"2. Recommended genre and subgenre.\n"+
+"3. Recommended BPM and musical energy.\n"+
+"4. Mood and sonic identity.\n"+
+"5. Intro, build-up, drop and outro arrangement.\n"+
+"6. Main instruments, bass design, drums and signature sound.\n"+
+"7. Vocal approach: instrumental or lyrics-led, and why.\n"+
+"8. A polished, ready-to-use Suno AI style prompt.\n"+
+"9. A short original hook or vocal phrase if appropriate.\n"+
+"10. One clear recommendation for the first release version.\n\n"+
+"PART 5 — RELEASE STRATEGY:\n"+
+"Give a practical launch plan for the winning song for Vibeworldwide.\n"+
+"Include short-form video idea, teaser strategy, visual identity and suggested audience.\n"+
+"Keep the strategy realistic and suitable for an independent music creator.\n\n"+
+"IMPORTANT:\n"+
+"Scores are subjective AI creative assessments, not scientifically validated predictions.\n"+
+"Do not guarantee virality, streams, revenue or chart success.\n"+
+"Do not invent market statistics or claim you have measured real listener demand.\n"+
+"Use the supplied concepts as the only three candidates.\n"+
+"Make the final recommendation clear and actionable.\n\n"+
+"THE THREE EXACT SONG CONCEPTS:\n\n"+
 ideas+
-"\n\nEnd of supplied concepts. Evaluate these concepts now.";
+"\n\nEND OF CONCEPTS. Evaluate all three and select one final winner.";
 
 button.disabled=true;
-button.textContent="SCORING ALL FIVE SONGS...";
-status.textContent="VIBE AI is evaluating your song concepts...";
+button.textContent="RATING THREE SONGS...";
+status.textContent="VIBE AI is rating all three songs and choosing the final winner...";
 output.replaceChildren();
 
 try{
 const result=await callStrategist({
-genre:"A&R evaluation — score all five provided song concepts",
+genre:"Professional A&R evaluation and final song selection",
 theme:scoringPrompt,
-trends:"The complete song concepts to evaluate are included in the theme field. Evaluate those exact concepts."
+trends:"The three complete song concepts are included in the theme field. Evaluate all three and choose one final winner."
 });
 
-if(!result||String(result).trim().length<50){
+if(!result||String(result).trim().length<100){
 throw new Error("AI returned an incomplete evaluation.");
 }
 
-status.textContent="Viral potential evaluation completed!";
-addAISection(output,"🏆 FIVE SONGS — VIRAL SCORE & A&R REPORT",result);
+status.textContent="All three songs evaluated. Final song recommendation is ready!";
+const winnerBox=document.createElement("div");
+winnerBox.className="winner";
+const winnerHeading=document.createElement("h3");
+winnerHeading.textContent="🏆 FINAL SONG SELECTION";
+const winnerText=document.createElement("p");
+winnerText.textContent="See the complete A&R report below for individual ratings, ranking, final winner and production blueprint.";
+winnerBox.append(winnerHeading,winnerText);
+output.appendChild(winnerBox);
+
+addAISection(output,"🏆 VIBE AI — THREE SONG RATINGS & FINAL A&R REPORT",result);
 
 }catch(error){
 status.textContent="Scoring error: "+error.message;
 }finally{
 button.disabled=false;
-button.textContent="PREDICT VIRAL POTENTIAL — SCORE 5 IDEAS";
+button.textContent="SCORE 3 IDEAS & SELECT FINAL WINNER";
 }
 }
 
