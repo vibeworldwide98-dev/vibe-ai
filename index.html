@@ -2,309 +2,251 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VIBE AI | Viral Music Intelligence</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIBE AI | Vibeworldwide</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080b16;color:#fff;font-family:Arial,sans-serif}
-header{padding:22px;background:#11172a;border-bottom:1px solid #303957;text-align:center}
-h1{color:#a996ff;letter-spacing:5px;margin:0;font-size:32px}
-header p,.muted{color:#9ca8c4;font-size:13px}
-main{max-width:1000px;margin:auto;padding:16px}
-.card{background:#141c30;border:1px solid #303957;border-radius:14px;padding:17px;margin:15px 0}
-h2{font-size:18px;color:#b7a5ff}
-input,select{width:100%;padding:13px;margin:8px 0;background:#202b45;color:white;border:1px solid #45516e;border-radius:8px}
-button{background:#8066ff;color:white;border:0;padding:13px 18px;border-radius:8px;font-weight:bold;cursor:pointer;width:100%;margin-top:10px}
-button:disabled{opacity:.5}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
-.video{background:#0d1425;border:1px solid #303957;border-radius:10px;overflow:hidden}
-.video img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-.info{padding:12px}
-.video h3{font-size:14px;line-height:1.4;margin:0 0 8px}
-.video p{font-size:12px;color:#aab4cc;margin:7px 0}
-.video a{color:#b9a6ff;font-size:12px}
-.country{margin-top:25px}
-.metric{color:#b9a6ff;font-weight:bold}
-#status{color:#b9a6ff;font-size:14px;white-space:pre-wrap}
-.small{font-size:11px;color:#8995b0}
-.tag{display:inline-block;background:#292344;color:#d3c7ff;padding:5px 8px;border-radius:5px;font-size:11px;margin:3px 0}
+body{margin:0;background:#080d19;color:#fff;font-family:Arial,sans-serif;padding:18px}
+header{text-align:center;padding:20px}
+h1{font-size:36px;letter-spacing:5px;color:#bba6ff;margin-bottom:5px}
+h2{color:#c5b5ff}
+.card{background:#151e32;border:1px solid #303c5a;border-radius:14px;padding:18px;margin:18px auto;max-width:850px}
+label{display:block;margin:14px 0 7px;color:#c9d3e9}
+input,select{width:100%;padding:13px;border-radius:8px;border:1px solid #526080;background:#0c1425;color:white;font-size:15px}
+button{background:#8664e8;color:white;border:0;padding:13px 18px;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:14px;width:100%}
+button:hover{background:#a087ff}
+.muted{color:#aab5cb;font-size:13px}
+.video{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #35415b}
+.video img{width:120px;height:68px;object-fit:cover;border-radius:7px}
+.video a{color:#fff;text-decoration:none;font-weight:bold}
+.small{font-size:12px;color:#aab5cb;margin-top:6px}
+.output{background:#202b45;padding:13px;border-radius:9px;margin:12px 0;overflow-wrap:anywhere}
+.output h3{color:#c5b5ff}
+.output p{font-size:13px;line-height:1.6;white-space:pre-wrap}
+@media(max-width:480px){.video img{width:100px;height:60px}}
 </style>
 </head>
 <body>
+
 <header>
 <h1>VIBE AI</h1>
-<p>GLOBAL MUSIC & VIRAL INTELLIGENCE</p>
+<p class="muted">GLOBAL MUSIC TREND INTELLIGENCE</p>
+<p class="muted">Vibeworldwide — Music beyond the borders</p>
 </header>
 
-<main>
 <div class="card">
-<h2>🌍 Worldwide Music Trends</h2>
-<p class="muted">Explore music trends and viral opportunities worldwide.</p>
-
+<h2>🌍 GLOBAL MUSIC TRENDS</h2>
 <label>YouTube API Key</label>
-<input id="apiKey" type="password" placeholder="Enter your API key" autocomplete="off">
-<p class="small">Keep your API key private and maintain API and website restrictions.</p>
-
+<input id="apiKey" type="password" placeholder="Paste your YouTube API key">
 <label>Select Country</label>
-<select id="region">
-<option value="GLOBAL">🌎 Global Overview — 6 Countries</option>
+<select id="country">
 <option value="US">United States</option>
 <option value="IN">India</option>
 <option value="GB">United Kingdom</option>
 <option value="KR">South Korea</option>
 <option value="JP">Japan</option>
 <option value="BR">Brazil</option>
-<option value="CA">Canada</option>
-<option value="AU">Australia</option>
-<option value="DE">Germany</option>
-<option value="FR">France</option>
-<option value="MX">Mexico</option>
-<option value="ID">Indonesia</option>
-<option value="NG">Nigeria</option>
-<option value="ZA">South Africa</option>
 </select>
-
-<button id="explore" onclick="loadTrends()">EXPLORE MUSIC TRENDS</button>
-</div>
-
-<div class="card">
-<h2>📊 Trend Dashboard</h2>
-<p id="status">READY — Waiting for API connection</p>
-<div id="radar"></div>
+<button onclick="loadTrends()">EXPLORE MUSIC TRENDS</button>
+<button onclick="loadGlobal()">GLOBAL OVERVIEW — 6 COUNTRIES</button>
+<div id="status" class="muted"></div>
 <div id="results"></div>
 </div>
 
 <div class="card">
-<h2>🎵 VIBE AI Intelligence</h2>
-<p class="muted">Discover music trends, genres, artists and potential viral opportunities for Vibeworldwide.</p>
-<p class="small">Powered by YouTube Data API v3 | Vibeworldwide</p>
+<h2>🔥 VIRAL RADAR — TOP 10</h2>
+<p class="muted">Ranks fetched videos using estimated views per day. This is an estimate, not actual growth data.</p>
+<div id="radar" class="muted">Explore trends to generate Viral Radar.</div>
 </div>
-</main>
+
+<div class="card">
+<h2>🧠 VIBE AI — MUSIC STRATEGIST</h2>
+<p class="muted">Create original music concepts and YouTube strategies for Vibeworldwide.</p>
+
+<label>Select Music Genre</label>
+<select id="musicGenre">
+<option>Dark Techno</option>
+<option>Melodic Techno</option>
+<option>EDM</option>
+<option>Progressive House</option>
+<option>Hard Techno</option>
+<option>Trance</option>
+<option>Phonk</option>
+<option>Afrobeats</option>
+<option>Hip-Hop</option>
+</select>
+
+<label>Song Theme</label>
+<input id="songTheme" placeholder="Example: NEXUS, Power, Mystery, Future">
+
+<button onclick="generateStrategy()">GENERATE MUSIC STRATEGY</button>
+<div id="strategyResult"></div>
+</div>
 
 <script>
 const countries=[
- {code:"US",name:"United States"},
- {code:"IN",name:"India"},
- {code:"GB",name:"United Kingdom"},
- {code:"KR",name:"South Korea"},
- {code:"JP",name:"Japan"},
- {code:"BR",name:"Brazil"}
+{code:"US",name:"United States"},
+{code:"IN",name:"India"},
+{code:"GB",name:"United Kingdom"},
+{code:"KR",name:"South Korea"},
+{code:"JP",name:"Japan"},
+{code:"BR",name:"Brazil"}
 ];
 
 let allVideos=[];
 
-function detectGenre(title){
- const t=title.toLowerCase();
- const genres=[
-  ["Dark Techno",["dark techno","industrial techno","darktechno"]],
-  ["Melodic Techno",["melodic techno","melodictechno"]],
-  ["Techno",["techno","hard techno","peak time"]],
-  ["EDM",["edm","electronic dance","big room","future rave"]],
-  ["House",["house music","deep house","tech house"]],
-  ["Trance",["trance","psytrance","uplifting trance"]],
-  ["Hip-Hop",["hip hop","hip-hop","rap"]],
-  ["Pop",["pop music","pop song","official pop"]],
-  ["Afrobeats",["afrobeats","afrobeat","amapiano"]],
-  ["Phonk",["phonk","drift phonk"]],
-  ["Bollywood",["bollywood","hindi song","indian music"]]
- ];
- for(const [name,words] of genres){
-  if(words.some(word=>t.includes(word)))return name;
- }
- return "Other / Unclassified";
-}
-
-function getViewsPerDay(video){
- const views=Number(video.statistics?.viewCount||0);
- const published=new Date(video.snippet?.publishedAt||Date.now());
- const days=Math.max(1,(Date.now()-published.getTime())/86400000);
- return Math.round(views/days);
-}
-
 function formatNumber(n){
- return Number(n||0).toLocaleString("en-US");
+return Number(n||0).toLocaleString("en-US");
+}
+
+function getViewsPerDay(v){
+const age=Math.max(1,(Date.now()-new Date(v.snippet.publishedAt).getTime())/86400000);
+return Number(v.statistics.viewCount||0)/age;
+}
+
+function detectGenre(title){
+const t=title.toLowerCase();
+if(/techno|melodic techno|hard techno/.test(t))return "Techno";
+if(/edm|dance|electronic|house/.test(t))return "EDM / Electronic";
+if(/phonk/.test(t))return "Phonk";
+if(/hip.?hop|rap/.test(t))return "Hip-Hop";
+if(/k.?pop|kpop/.test(t))return "K-Pop";
+if(/afrobeat/.test(t))return "Afrobeats";
+if(/trance/.test(t))return "Trance";
+return "Mixed / Other";
 }
 
 async function fetchCountry(country,key){
- const url=new URL("https://www.googleapis.com/youtube/v3/videos");
- url.search=new URLSearchParams({
-  part:"snippet,statistics",
-  chart:"mostPopular",
-  regionCode:country.code,
-  videoCategoryId:"10",
-  maxResults:"10",
-  key:key
- }).toString();
-
- const response=await fetch(url);
- const data=await response.json();
- if(!response.ok)throw new Error(data.error?.message||"API request failed");
- return data.items||[];
+const url="https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&chart=mostPopular&regionCode="+country.code+"&videoCategoryId=10&maxResults=10&key="+encodeURIComponent(key);
+const response=await fetch(url);
+const data=await response.json();
+if(!response.ok)throw new Error(data.error?.message||"YouTube API request failed");
+return (data.items||[]).map(v=>({...v,countryName:country.name}));
 }
 
-function createVideoCard(video,countryName,rank){
- const s=video.snippet||{};
- const stats=video.statistics||{};
- const views=Number(stats.viewCount||0);
- const likes=Number(stats.likeCount||0);
- const velocity=getViewsPerDay(video);
- const engagement=views>0&&stats.likeCount!==undefined
-  ?(likes/views*100).toFixed(2)+"%"
-  :"Not available";
-
- const genre=detectGenre(s.title||"");
- const card=document.createElement("article");
- card.className="video";
-
- const img=document.createElement("img");
- img.src=s.thumbnails?.medium?.url||s.thumbnails?.default?.url||"";
- img.alt="Music video thumbnail";
- img.loading="lazy";
-
- const info=document.createElement("div");
- info.className="info";
-
- const title=document.createElement("h3");
- title.textContent=rank+". "+(s.title||"Untitled");
-
- const channel=document.createElement("p");
- channel.textContent="Artist / Channel: "+(s.channelTitle||"Unknown");
-
- const region=document.createElement("p");
- region.textContent="Country: "+countryName;
-
- const viewLine=document.createElement("p");
- viewLine.textContent="Views: "+formatNumber(views);
-
- const velocityLine=document.createElement("p");
- velocityLine.className="metric";
- velocityLine.textContent="Estimated views/day: "+formatNumber(velocity);
-
- const likeLine=document.createElement("p");
- likeLine.textContent="Like-to-view ratio: "+engagement;
-
- const tag=document.createElement("span");
- tag.className="tag";
- tag.textContent="Genre estimate: "+genre;
-
- const link=document.createElement("a");
- link.href="https://www.youtube.com/watch?v="+encodeURIComponent(video.id);
- link.target="_blank";
- link.rel="noopener";
- link.textContent="Watch on YouTube ↗";
-
- info.append(title,channel,region,viewLine,velocityLine,likeLine,tag);
- info.appendChild(document.createElement("br"));
- info.appendChild(link);
- card.append(img,info);
- return card;
+function createVideoCard(v){
+const title=v.snippet.title;
+const views=Number(v.statistics.viewCount||0);
+const likes=v.statistics.likeCount?Number(v.statistics.likeCount):null;
+const ratio=likes!==null&&views>0?(likes/views*100).toFixed(2)+"%":"Not public";
+const velocity=Math.round(getViewsPerDay(v));
+return `<div class="video">
+<img src="${v.snippet.thumbnails.medium?.url||""}" alt="">
+<div>
+<a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">${title}</a>
+<div class="small">${v.snippet.channelTitle} · ${v.countryName||""}</div>
+<div class="small">Views: ${formatNumber(views)}</div>
+<div class="small">Estimated views/day: ${formatNumber(velocity)}</div>
+<div class="small">Like/view ratio: ${ratio}</div>
+<div class="small">Estimated genre: ${detectGenre(title)}</div>
+</div></div>`;
 }
 
 function renderRadar(){
- const radar=document.getElementById("radar");
- radar.replaceChildren();
-
- const heading=document.createElement("h2");
- heading.textContent="🚀 VIRAL RADAR — TOP 10";
- radar.appendChild(heading);
-
- const note=document.createElement("p");
- note.className="small";
- note.textContent="Ranked by estimated views per day among the videos retrieved. This is a proxy, not measured growth.";
- radar.appendChild(note);
-
- const unique=[...new Map(allVideos.map(v=>[v.video.id,v])).values()];
- unique.sort((a,b)=>getViewsPerDay(b.video)-getViewsPerDay(a.video));
-
- const grid=document.createElement("div");
- grid.className="grid";
-
- unique.slice(0,10).forEach((item,index)=>{
-  grid.appendChild(createVideoCard(item.video,item.country,index+1));
- });
-
- if(!unique.length){
-  const empty=document.createElement("p");
-  empty.className="muted";
-  empty.textContent="No videos available for Viral Radar.";
-  radar.appendChild(empty);
- }else{
-  radar.appendChild(grid);
- }
-}
-
-function renderCountry(country,items){
- const section=document.createElement("section");
- section.className="country";
-
- const heading=document.createElement("h2");
- heading.textContent="🌍 "+country.name;
- section.appendChild(heading);
-
- const grid=document.createElement("div");
- grid.className="grid";
-
- items.forEach((video,index)=>{
-  grid.appendChild(createVideoCard(video,country.name,index+1));
- });
-
- section.appendChild(grid);
- return section;
+const unique=[...new Map(allVideos.map(v=>[v.id,v])).values()];
+const ranked=unique.sort((a,b)=>getViewsPerDay(b)-getViewsPerDay(a)).slice(0,10);
+document.getElementById("radar").innerHTML=ranked.length?
+ranked.map((v,i)=>`<div class="output"><b>#${i+1} — ${v.snippet.title}</b><p>${v.countryName} · ${formatNumber(Math.round(getViewsPerDay(v)))} estimated views/day</p><a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener" style="color:#c5b5ff">Watch on YouTube</a></div>`).join("")
+:"No videos found.";
 }
 
 async function loadTrends(){
- const key=document.getElementById("apiKey").value.trim();
- const region=document.getElementById("region").value;
- const status=document.getElementById("status");
- const results=document.getElementById("results");
- const radar=document.getElementById("radar");
- const button=document.getElementById("explore");
+const key=document.getElementById("apiKey").value.trim();
+if(!key){alert("Please enter your YouTube API key.");return;}
+const country=countries.find(c=>c.code===document.getElementById("country").value);
+document.getElementById("status").textContent="Loading "+country.name+" trends...";
+try{
+const videos=await fetchCountry(country,key);
+allVideos=videos;
+document.getElementById("results").innerHTML=videos.map(createVideoCard).join("");
+document.getElementById("status").textContent="Loaded "+videos.length+" videos for "+country.name+".";
+renderRadar();
+}catch(e){document.getElementById("status").textContent="Error: "+e.message;}
+}
 
- if(!key){
-  status.textContent="Please enter your API key.";
-  return;
- }
+async function loadGlobal(){
+const key=document.getElementById("apiKey").value.trim();
+if(!key){alert("Please enter your YouTube API key.");return;}
+const results=document.getElementById("results");
+const status=document.getElementById("status");
+results.innerHTML="";
+allVideos=[];
+status.textContent="Loading global music trends...";
+for(const country of countries){
+try{
+const videos=await fetchCountry(country,key);
+allVideos.push(...videos);
+results.innerHTML+=`<h3>${country.name}</h3>`+videos.map(createVideoCard).join("");
+status.textContent="Loaded "+country.name+" · "+allVideos.length+" videos so far";
+}catch(e){
+results.innerHTML+=`<p class="muted">${country.name}: ${e.message}</p>`;
+}
+}
+status.textContent="Global overview complete.";
+renderRadar();
+}
 
- button.disabled=true;
- results.replaceChildren();
- radar.replaceChildren();
- allVideos=[];
+function generateStrategy(){
+const genre=document.getElementById("musicGenre").value;
+const theme=document.getElementById("songTheme").value.trim()||"Future and mystery";
+const output=document.getElementById("strategyResult");
 
- const selected=region==="GLOBAL"
-  ?countries
-  :[{code:region,name:document.getElementById("region").selectedOptions[0].text}];
+const concepts={
+"Dark Techno":"A mysterious futuristic journey through darkness.",
+"Melodic Techno":"An emotional journey from silence to powerful energy.",
+"EDM":"An explosive festival anthem with an unforgettable drop.",
+"Progressive House":"A cinematic journey building towards euphoria.",
+"Hard Techno":"A raw underground experience with relentless energy.",
+"Trance":"A hypnotic journey into another dimension.",
+"Phonk":"A dark aggressive underground street atmosphere.",
+"Afrobeats":"A rhythmic global celebration with infectious energy.",
+"Hip-Hop":"A powerful story of ambition, identity and success."
+};
 
- let completed=0;
- let failed=0;
+const title=theme.toUpperCase()+" — "+genre.toUpperCase();
 
- try{
-  for(const country of selected){
-   status.textContent="Scanning "+country.name+"... ("+completed+"/"+selected.length+")";
+const lyricsPrompt="Create short, cinematic lyrics about "+theme+". Genre: "+genre+". Use minimal vocals, powerful repeated phrases, atmospheric vocal textures and memorable hooks. Avoid long verses. Let the instrumental carry the emotion.";
 
-   try{
-    const items=await fetchCountry(country,key);
-    items.forEach(video=>allVideos.push({video,country:country.name}));
-    results.appendChild(renderCountry(country,items));
-   }catch(error){
-    failed++;
-    const msg=document.createElement("p");
-    msg.className="muted";
-    msg.textContent=country.name+": "+error.message;
-    results.appendChild(msg);
-   }
-   completed++;
-  }
+const stylePrompt="Create a professional "+genre+" track inspired by the theme "+theme+". "+concepts[genre]+" Powerful electronic production, deep bass, detailed sound design, immersive atmosphere, evolving synth textures, strong rhythmic progression and a memorable cinematic climax. Minimal vocals, maximum instrumental impact. High-quality modern production.";
 
-  if(allVideos.length){
-   renderRadar();
-  }
+const youtubeTitle=title+" | Official Audio | Vibeworldwide";
 
-  status.textContent="SCAN COMPLETE — "+allVideos.length+
-   " videos collected from "+completed+" countries. "+
-   failed+" country requests failed.";
- }finally{
-  button.disabled=false;
- }
+const description="Experience "+title+", an original music concept from Vibeworldwide. Music beyond the borders. Discover more original sounds and electronic music releases on our channel.";
+
+const hashtags="#Vibeworldwide #"+genre.replace(/[^a-z0-9]/gi,"")+" #ElectronicMusic #NewMusic #MusicProducer #OriginalMusic #MusicBeyondTheBorders";
+
+function makeSection(heading,value){
+const box=document.createElement("div");
+box.className="output";
+const h=document.createElement("h3");
+h.textContent=heading;
+const p=document.createElement("p");
+p.textContent=value;
+const btn=document.createElement("button");
+btn.textContent="COPY";
+btn.onclick=async()=>{
+try{
+await navigator.clipboard.writeText(value);
+btn.textContent="COPIED!";
+}catch(e){
+p.textContent=value+"\n\nSelect and copy this text manually.";
+}
+};
+box.append(h,p,btn);
+return box;
+}
+
+output.replaceChildren();
+const heading=document.createElement("h3");
+heading.textContent="✨ YOUR VIBE AI MUSIC BLUEPRINT";
+output.appendChild(heading);
+output.appendChild(makeSection("1. SONG CONCEPT",concepts[genre]));
+output.appendChild(makeSection("2. SUGGESTED SONG TITLE",title));
+output.appendChild(makeSection("3. SUNO LYRICS PROMPT",lyricsPrompt));
+output.appendChild(makeSection("4. SUNO MUSIC STYLE PROMPT",stylePrompt));
+output.appendChild(makeSection("5. YOUTUBE TITLE",youtubeTitle));
+output.appendChild(makeSection("6. YOUTUBE DESCRIPTION",description));
+output.appendChild(makeSection("7. HASHTAGS",hashtags));
 }
 </script>
 </body>
