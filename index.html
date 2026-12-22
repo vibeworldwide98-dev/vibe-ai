@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VIBE AI | Global Music Intelligence</title>
 <style>
 *{box-sizing:border-box}
@@ -90,6 +90,20 @@ textarea{width:100%;min-height:90px;padding:13px;border-radius:8px;border:1px so
 <div id="strategyResult"></div>
 </div>
 
+<!-- NEW SONG ANALYZER -->
+<div class="card">
+<h2>🎧 AI SONG ANALYZER</h2>
+<p class="muted">Analyze YouTube music videos with VIBE AI intelligence.</p>
+
+<label>Paste YouTube Music Video URL</label>
+<input id="songUrl" type="url" placeholder="https://www.youtube.com/watch?v=...">
+
+<button id="analyzeButton" onclick="analyzeSong()">ANALYZE SONG WITH AI</button>
+
+<div id="analyzeStatus" class="muted"></div>
+<div id="analyzeResult"></div>
+</div>
+
 <script>
 const WORKER_URL="https://vibe-ai-engine.vibeworldwide98.workers.dev";
 
@@ -147,6 +161,7 @@ const likes=v.statistics.likeCount?Number(v.statistics.likeCount):null;
 const ratio=likes!==null&&views>0?(likes/views*100).toFixed(2)+"%":"Not public";
 const velocity=Math.round(getViewsPerDay(v));
 const thumbnail=v.snippet.thumbnails.medium?.url||"";
+
 return `<div class="video">
 <img src="${escapeHTML(thumbnail)}" alt="">
 <div>
@@ -162,6 +177,7 @@ return `<div class="video">
 function renderRadar(){
 const unique=[...new Map(allVideos.map(v=>[v.id,v])).values()];
 const ranked=unique.sort((a,b)=>getViewsPerDay(b)-getViewsPerDay(a)).slice(0,10);
+
 document.getElementById("radar").innerHTML=ranked.length?
 ranked.map((v,i)=>`<div class="output"><b>#${i+1} — ${escapeHTML(v.snippet.title)}</b><p>${escapeHTML(v.countryName)} · ${formatNumber(Math.round(getViewsPerDay(v)))} estimated views/day</p><a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}" target="_blank" rel="noopener" style="color:#c5b5ff">Watch on YouTube</a></div>`).join("")
 :"No videos found.";
@@ -170,8 +186,10 @@ ranked.map((v,i)=>`<div class="output"><b>#${i+1} — ${escapeHTML(v.snippet.tit
 async function loadTrends(){
 const key=document.getElementById("apiKey").value.trim();
 if(!key){alert("Please enter your YouTube API key.");return;}
+
 const country=countries.find(c=>c.code===document.getElementById("country").value);
 document.getElementById("status").textContent="Loading "+country.name+" trends...";
+
 try{
 const videos=await fetchCountry(country,key);
 allVideos=videos;
@@ -186,6 +204,7 @@ document.getElementById("status").textContent="Error: "+e.message;
 async function loadGlobal(){
 const key=document.getElementById("apiKey").value.trim();
 if(!key){alert("Please enter your YouTube API key.");return;}
+
 const results=document.getElementById("results");
 const status=document.getElementById("status");
 results.innerHTML="";
@@ -202,6 +221,7 @@ status.textContent="Loaded "+country.name+" · "+allVideos.length+" videos so fa
 results.innerHTML+=`<p class="muted">${escapeHTML(country.name)}: ${escapeHTML(e.message)}</p>`;
 }
 }
+
 status.textContent="Global overview complete.";
 renderRadar();
 }
@@ -267,7 +287,6 @@ throw new Error(data.error||"AI request failed. Please try again.");
 }
 
 status.textContent="VIBE AI generated your music blueprint successfully.";
-
 const heading=document.createElement("h3");
 heading.textContent="✨ YOUR AI-GENERATED MUSIC BLUEPRINT";
 output.appendChild(heading);
@@ -278,11 +297,142 @@ addAISection(output,"VIBE AI MUSIC STRATEGY",data.result);
 status.textContent="Connection error: "+error.message;
 const help=document.createElement("p");
 help.className="muted";
-help.textContent="Check your internet connection and try again. If the issue continues, the Worker or Groq API may need checking.";
+help.textContent="Check your internet connection and try again.";
 output.appendChild(help);
 }finally{
 button.disabled=false;
 button.textContent="GENERATE WITH REAL AI";
+}
+}
+
+// NEW: EXTRACT YOUTUBE VIDEO ID
+function getYouTubeVideoId(url){
+try{
+const u=new URL(url);
+let id="";
+
+if(u.hostname==="youtu.be"){
+id=u.pathname.slice(1);
+}else if(
+u.hostname==="youtube.com"||
+u.hostname==="www.youtube.com"||
+u.hostname==="m.youtube.com"||
+u.hostname==="music.youtube.com"
+){
+if(u.pathname==="/watch"){
+id=u.searchParams.get("v")||"";
+}else if(u.pathname.startsWith("/shorts/")||u.pathname.startsWith("/embed/")){
+id=u.pathname.split("/")[2]||"";
+}
+}
+
+return /^[a-zA-Z0-9_-]{11}$/.test(id)?id:null;
+}catch(e){
+return null;
+}
+}
+
+// NEW: AI SONG ANALYSIS
+async function analyzeSong(){
+const url=document.getElementById("songUrl").value.trim();
+const key=document.getElementById("apiKey").value.trim();
+const button=document.getElementById("analyzeButton");
+const status=document.getElementById("analyzeStatus");
+const output=document.getElementById("analyzeResult");
+
+output.replaceChildren();
+
+if(!url){
+status.textContent="Please paste a YouTube music video URL.";
+return;
+}
+
+const videoId=getYouTubeVideoId(url);
+
+if(!videoId){
+status.textContent="Invalid YouTube URL. Please use a normal video, Shorts or youtu.be link.";
+return;
+}
+
+if(!key){
+status.textContent="Please enter your YouTube API key in Global Music Trends first.";
+return;
+}
+
+button.disabled=true;
+button.textContent="ANALYZING SONG...";
+status.textContent="Fetching public YouTube video information...";
+
+try{
+const ytUrl="https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&id="+encodeURIComponent(videoId)+"&key="+encodeURIComponent(key);
+
+const ytResponse=await fetch(ytUrl);
+const ytData=await ytResponse.json();
+
+if(!ytResponse.ok){
+throw new Error(ytData.error?.message||"YouTube API request failed");
+}
+
+if(!ytData.items||!ytData.items.length){
+throw new Error("Video not found or unavailable.");
+}
+
+const video=ytData.items[0];
+const snippet=video.snippet;
+const stats=video.statistics||{};
+
+status.textContent="Sending song information to VIBE AI...";
+
+const response=await fetch(WORKER_URL+"/api/analyze",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+song:{
+url:"https://www.youtube.com/watch?v="+videoId,
+title:snippet.title,
+artist:snippet.channelTitle,
+description:snippet.description,
+views:stats.viewCount||"Not public",
+likes:stats.likeCount||"Not public",
+publishedAt:snippet.publishedAt
+}
+})
+});
+
+const data=await response.json();
+
+if(!response.ok||!data.success){
+throw new Error(data.error||"AI analysis failed");
+}
+
+status.textContent="Song analysis completed successfully!";
+
+const title=document.createElement("h3");
+title.textContent="🎧 "+snippet.title;
+output.appendChild(title);
+
+const details=document.createElement("div");
+details.className="output";
+details.innerHTML=
+"<b>Channel:</b> "+escapeHTML(snippet.channelTitle)+
+"<br><b>Views:</b> "+formatNumber(stats.viewCount)+
+"<br><b>Likes:</b> "+formatNumber(stats.likeCount)+
+"<br><b>Published:</b> "+escapeHTML(snippet.publishedAt.slice(0,10))+
+'<br><a href="https://www.youtube.com/watch?v='+encodeURIComponent(videoId)+'" target="_blank" rel="noopener" style="color:#c5b5ff">Open on YouTube</a>';
+
+output.appendChild(details);
+
+addAISection(output,"VIBE AI SONG ANALYSIS",data.result);
+
+}catch(error){
+status.textContent="Analysis error: "+error.message;
+const help=document.createElement("p");
+help.className="muted";
+help.textContent="Check your YouTube API key, video availability and internet connection.";
+output.appendChild(help);
+}finally{
+button.disabled=false;
+button.textContent="ANALYZE SONG WITH AI";
 }
 }
 </script>
