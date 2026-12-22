@@ -26,6 +26,7 @@ button:disabled{opacity:.55;cursor:wait}
 .output p{font-size:13px;line-height:1.7;white-space:pre-wrap}
 .scoreButton{background:#bd6af0;border:1px solid #e0b5ff}
 .productionButton{background:#168b83;border:1px solid #56d5c8}
+.exportButton{background:#d49a35;border:1px solid #ffdc85;color:#15101f}
 .scoreIntro{background:#25203e;border:1px solid #7356a5;padding:14px;border-radius:10px;margin:12px 0}
 .winner{background:#292044;border:2px solid #bd91ff;padding:16px;border-radius:12px;margin:14px 0}
 .winner h3{color:#e0c7ff}
@@ -176,6 +177,11 @@ STAGE 2 — GENERATE COMPLETE PRODUCTION & RELEASE PLAN
 </button>
 <div id="productionStatus" class="muted"></div>
 <div id="productionResult"></div>
+
+<button id="exportButton" class="exportButton" onclick="exportFinalReport()" disabled>
+📥 DOWNLOAD FINAL SONG REPORT
+</button>
+<p class="muted">Available after Stage 1 and Stage 2 are complete. Open the downloaded report to print or save as PDF.</p>
 </div>
 
 <div class="card">
@@ -207,6 +213,7 @@ let lastMarketEvidence=[];
 let lastMarketEvidenceError="";
 let selectedWinnerMarket="";
 let selectedWinnerGenre="";
+let lastProductionPlan="";
 
 function formatNumber(n){
 return Number(n||0).toLocaleString("en-US");
@@ -463,6 +470,7 @@ v.countryName+" | "+v.snippet.title+" | "+detectGenre(v.snippet.title)
 button.disabled=true;
 scoreButton.disabled=true;
 productionButton.disabled=true;
+document.getElementById("exportButton").disabled=true;
 button.textContent="GENERATING THREE SONG IDEAS...";
 status.textContent="Creating three original song concepts...";
 output.replaceChildren();
@@ -475,8 +483,11 @@ document.getElementById("productionResult").replaceChildren();
 
 lastViralIdeas="";
 lastStageOneReport="";
+lastProductionPlan="";
 lastMarketEvidence=[];
 lastMarketEvidenceError="";
+selectedWinnerMarket="";
+selectedWinnerGenre="";
 
 const prompt=
 "Act as VIBE AI, an expert global music A&R strategist for Vibeworldwide.\n"+
@@ -568,10 +579,14 @@ const key=document.getElementById("apiKey").value.trim();
 
 button.disabled=true;
 productionButton.disabled=true;
+document.getElementById("exportButton").disabled=true;
+lastProductionPlan="";
 button.textContent="RESEARCHING & EVALUATING...";
 status.textContent="Preparing Stage 1 A&R evaluation...";
 evidenceStatus.textContent="";
 output.replaceChildren();
+document.getElementById("productionResult").replaceChildren();
+document.getElementById("productionStatus").textContent="";
 
 lastStageOneReport="";
 lastMarketEvidence=[];
@@ -765,8 +780,6 @@ button.textContent="STAGE 2 — GENERATE COMPLETE PRODUCTION & RELEASE PLAN";
 return;
 }
 
-// IMPORTANT: Stage 2 sends NO Stage 1 report, NO concepts and NO YouTube evidence.
-// Only five short winner details are sent.
 const productionPrompt=
 "Create a practical music production and release plan for Vibeworldwide.\n"+
 "Winner: "+winnerTitle+"\n"+
@@ -799,6 +812,9 @@ throw new Error("The production response appears incomplete. Please retry Stage 
 
 const plan=String(result).trim();
 
+// Save the successful Stage 2 result for the export report.
+lastProductionPlan=plan;
+
 const winnerBox=document.createElement("div");
 winnerBox.className="winner";
 const heading=document.createElement("h3");
@@ -810,14 +826,145 @@ output.appendChild(winnerBox);
 
 addAISection(output,"🎼 WINNER PRODUCTION BLUEPRINT & RELEASE STRATEGY",plan);
 
-status.textContent="Stage 2 complete! Production blueprint and release strategy generated.";
+// Enable export only after both stages have completed.
+document.getElementById("exportButton").disabled=false;
+
+status.textContent="Stage 2 complete! Production blueprint and release strategy generated. Your final report is ready to download.";
 
 }catch(error){
+lastProductionPlan="";
+document.getElementById("exportButton").disabled=true;
 status.textContent="Stage 2 error: "+error.message+". Retry Stage 2 without generating ideas or scoring again.";
 }finally{
 button.disabled=false;
 button.textContent="STAGE 2 — GENERATE COMPLETE PRODUCTION & RELEASE PLAN";
 }
+}
+
+// FINAL SONG REPORT EXPORT
+function exportFinalReport(){
+if(!lastStageOneReport||!lastProductionPlan){
+alert("Please complete both Stage 1 and Stage 2 before exporting.");
+return;
+}
+
+const winnerMatch=lastStageOneReport.match(/FINAL_WINNER\s*:\s*(.+)/i);
+const scoreMatch=lastStageOneReport.match(/FINAL_SCORE\s*:\s*(.+)/i);
+const starsMatch=lastStageOneReport.match(/FINAL_STARS\s*:\s*(.+)/i);
+
+const winnerTitle=winnerMatch?winnerMatch[1].trim():"Final Winner";
+const winnerScore=scoreMatch?scoreMatch[1].trim():"Not specified";
+const winnerStars=starsMatch?starsMatch[1].trim():"Not specified";
+
+const evidenceHTML=lastMarketEvidence.length?
+lastMarketEvidence.map((v,i)=>`
+<div class="evidence">
+<h3>${i+1}. ${escapeHTML(v.title)}</h3>
+<p>
+<b>Channel:</b> ${escapeHTML(v.channel)}<br>
+<b>Published:</b> ${escapeHTML(v.published)}<br>
+<b>Views:</b> ${formatNumber(v.views)}<br>
+<b>Likes:</b> ${v.likes===null?"Not publicly available":formatNumber(v.likes)}<br>
+<b>Estimated lifetime-average views/day:</b> ${formatNumber(v.viewsPerDay)}<br>
+<b>Like/view ratio:</b> ${v.likeRate===null?"Unavailable":v.likeRate+"%"}
+</p>
+<a href="${escapeHTML(v.url)}" target="_blank" rel="noopener">Watch on YouTube</a>
+</div>`).join("")
+:`<p>No usable YouTube evidence was retrieved. Market Fit should be treated as provisional.</p>
+<p>Research limitation: ${escapeHTML(lastMarketEvidenceError||"No matching results.")}</p>`;
+
+const generatedDate=new Date().toLocaleString();
+
+const reportHTML=`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIBE AI Final Song Report - ${escapeHTML(winnerTitle)}</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f4f5fa;color:#202438;line-height:1.7;margin:0;padding:25px}
+main{max-width:950px;margin:auto;background:#fff;padding:35px;border-radius:14px}
+header{text-align:center;border-bottom:3px solid #7857c8;padding-bottom:20px;margin-bottom:25px}
+h1{color:#6040a8;letter-spacing:5px;font-size:34px}
+h2{color:#6040a8;border-bottom:1px solid #ddd;padding-bottom:8px;margin-top:35px}
+h3{color:#55408e}
+.winner{background:#f1ecff;border:2px solid #9879dd;border-radius:12px;padding:18px;margin:20px 0}
+.evidence{background:#eef7f9;border:1px solid #c5e0e6;padding:14px;border-radius:9px;margin:12px 0;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:Arial,sans-serif;font-size:14px;line-height:1.7}
+a{color:#3c5eac;overflow-wrap:anywhere}
+.meta{color:#666;font-size:13px}
+.print{background:#6040a8;color:#fff;padding:13px 20px;border:0;border-radius:8px;font-weight:bold;cursor:pointer;width:100%;margin:0 0 25px}
+footer{border-top:1px solid #ddd;margin-top:35px;padding-top:15px;color:#666;font-size:12px;text-align:center}
+@media print{
+body{background:#fff;padding:0}
+main{max-width:none;padding:0;border-radius:0}
+.print{display:none}
+h2,h3{break-after:avoid}
+.evidence,.winner{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+<button class="print" onclick="window.print()">PRINT / SAVE AS PDF</button>
+<header>
+<h1>VIBE AI</h1>
+<h2>FINAL SONG SELECTION & PRODUCTION REPORT</h2>
+<p>Vibeworldwide — Music beyond the borders</p>
+<p class="meta">Generated: ${escapeHTML(generatedDate)}</p>
+</header>
+
+<section class="winner">
+<h2>🏆 FINAL WINNING SONG</h2>
+<h3>${escapeHTML(winnerTitle)}</h3>
+<p><b>Final Score:</b> ${escapeHTML(winnerScore)}</p>
+<p><b>Star Rating:</b> ${escapeHTML(winnerStars)}</p>
+<p><b>Market:</b> ${escapeHTML(selectedWinnerMarket)}</p>
+<p><b>Genre:</b> ${escapeHTML(selectedWinnerGenre)}</p>
+</section>
+
+<section>
+<h2>PART 1 — A&R EVALUATION & SONG RANKING</h2>
+<pre>${escapeHTML(lastStageOneReport)}</pre>
+</section>
+
+<section>
+<h2>PART 2 — YOUTUBE MARKET RESEARCH EVIDENCE</h2>
+<p class="meta">Public YouTube statistics are observed platform data. Estimated lifetime-average views/day are not actual daily growth.</p>
+${evidenceHTML}
+</section>
+
+<section>
+<h2>PART 3 — COMPLETE PRODUCTION & RELEASE BLUEPRINT</h2>
+<pre>${escapeHTML(lastProductionPlan)}</pre>
+</section>
+
+<footer>
+VIBE AI | Vibeworldwide<br>
+Music beyond the borders<br>
+This report contains AI-generated creative and strategic recommendations. Viral performance is not guaranteed.
+</footer>
+</main>
+</body>
+</html>`;
+
+const blob=new Blob([reportHTML],{type:"text/html;charset=utf-8"});
+const fileURL=URL.createObjectURL(blob);
+const link=document.createElement("a");
+
+const safeTitle=winnerTitle
+.replace(/[^a-z0-9]+/gi,"-")
+.replace(/^-|-$/g,"")
+.substring(0,55)||"Final-Song";
+
+link.href=fileURL;
+link.download="VIBE-AI-"+safeTitle+"-Final-Report.html";
+document.body.appendChild(link);
+link.click();
+link.remove();
+
+setTimeout(()=>URL.revokeObjectURL(fileURL),60000);
 }
 
 // YOUTUBE VIDEO ID
