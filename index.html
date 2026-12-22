@@ -35,8 +35,10 @@ textarea{width:100%;min-height:90px;padding:13px;border-radius:8px;border:1px so
 <p class="muted">Vibeworldwide — Music beyond the borders</p>
 </header>
 
+<!-- GLOBAL MUSIC TRENDS -->
 <div class="card">
 <h2>🌍 GLOBAL MUSIC TRENDS</h2>
+
 <label>YouTube API Key</label>
 <input id="apiKey" type="password" placeholder="Paste your YouTube API key">
 
@@ -52,16 +54,19 @@ textarea{width:100%;min-height:90px;padding:13px;border-radius:8px;border:1px so
 
 <button onclick="loadTrends()">EXPLORE MUSIC TRENDS</button>
 <button onclick="loadGlobal()">GLOBAL OVERVIEW — 6 COUNTRIES</button>
+
 <div id="status" class="muted"></div>
 <div id="results"></div>
 </div>
 
+<!-- VIRAL RADAR -->
 <div class="card">
 <h2>🔥 VIRAL RADAR — TOP 10</h2>
 <p class="muted">Ranks fetched videos using estimated views per day. This is an estimate, not actual growth data.</p>
 <div id="radar" class="muted">Explore trends to generate Viral Radar.</div>
 </div>
 
+<!-- AI MUSIC STRATEGIST -->
 <div class="card">
 <h2>🧠 VIBE AI — REAL AI MUSIC STRATEGIST</h2>
 <p class="muted">Powered by Groq AI | Vibeworldwide</p>
@@ -90,7 +95,58 @@ textarea{width:100%;min-height:90px;padding:13px;border-radius:8px;border:1px so
 <div id="strategyResult"></div>
 </div>
 
-<!-- NEW SONG ANALYZER -->
+<!-- NEW GLOBAL VIRAL SONG IDEAS -->
+<div class="card">
+<h2>🚀 GLOBAL VIRAL SONG IDEAS</h2>
+<p class="muted">Discover fresh song concepts using available global YouTube music trends and VIBE AI intelligence.</p>
+
+<label>Target Music Market</label>
+<select id="viralCountry">
+<option value="Global">Global — All Markets</option>
+<option value="US">United States</option>
+<option value="IN">India</option>
+<option value="GB">United Kingdom</option>
+<option value="KR">South Korea</option>
+<option value="JP">Japan</option>
+<option value="BR">Brazil</option>
+</select>
+
+<label>Choose Music Genre</label>
+<select id="viralGenre">
+<option>Dark Techno</option>
+<option>Melodic Techno</option>
+<option>EDM</option>
+<option>Progressive House</option>
+<option>Hard Techno</option>
+<option>Trance</option>
+<option>Phonk</option>
+<option>Afrobeats</option>
+<option>Hip-Hop</option>
+<option>Pop</option>
+<option>Experimental Electronic</option>
+<option>Surprise Me — AI Selects</option>
+</select>
+
+<label>Target Audience</label>
+<select id="viralAudience">
+<option>Worldwide Music Audience</option>
+<option>Gen Z</option>
+<option>Electronic Music Fans</option>
+<option>Club and Festival Audience</option>
+<option>Indian Music Audience</option>
+<option>International EDM Audience</option>
+</select>
+
+<label>Creative Direction</label>
+<textarea id="viralDirection" placeholder="Example: Dark futuristic sound, hypnotic bass, powerful drops, lyrics less and sound more..."></textarea>
+
+<button id="viralButton" onclick="generateViralIdeas()">GENERATE 5 VIRAL SONG IDEAS</button>
+
+<div id="viralStatus" class="muted"></div>
+<div id="viralResult"></div>
+</div>
+
+<!-- AI SONG ANALYZER -->
 <div class="card">
 <h2>🎧 AI SONG ANALYZER</h2>
 <p class="muted">Analyze YouTube music videos with VIBE AI intelligence.</p>
@@ -251,6 +307,22 @@ box.append(h,p,btn);
 parent.appendChild(box);
 }
 
+async function callStrategist(payload){
+const response=await fetch(WORKER_URL+"/api/strategist",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(payload)
+});
+
+const data=await response.json();
+
+if(!response.ok||!data.success){
+throw new Error(data.error||"AI request failed. Please try again.");
+}
+
+return data.result;
+}
+
 async function generateStrategy(){
 const genre=document.getElementById("musicGenre").value;
 const theme=document.getElementById("songTheme").value.trim()||"Future and mystery";
@@ -270,28 +342,19 @@ status.textContent="Connecting to VIBE AI Engine...";
 output.replaceChildren();
 
 try{
-const response=await fetch(WORKER_URL+"/api/strategist",{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({
+const result=await callStrategist({
 genre:genre,
 theme:theme+(extra?"\nAdditional instructions: "+extra:""),
 trends:trendContext
-})
 });
 
-const data=await response.json();
-
-if(!response.ok||!data.success){
-throw new Error(data.error||"AI request failed. Please try again.");
-}
-
 status.textContent="VIBE AI generated your music blueprint successfully.";
+
 const heading=document.createElement("h3");
 heading.textContent="✨ YOUR AI-GENERATED MUSIC BLUEPRINT";
 output.appendChild(heading);
 
-addAISection(output,"VIBE AI MUSIC STRATEGY",data.result);
+addAISection(output,"VIBE AI MUSIC STRATEGY",result);
 
 }catch(error){
 status.textContent="Connection error: "+error.message;
@@ -305,7 +368,79 @@ button.textContent="GENERATE WITH REAL AI";
 }
 }
 
-// NEW: EXTRACT YOUTUBE VIDEO ID
+// GLOBAL VIRAL SONG IDEAS
+async function generateViralIdeas(){
+const country=document.getElementById("viralCountry").value;
+const genre=document.getElementById("viralGenre").value;
+const audience=document.getElementById("viralAudience").value;
+const direction=document.getElementById("viralDirection").value.trim();
+
+const button=document.getElementById("viralButton");
+const status=document.getElementById("viralStatus");
+const output=document.getElementById("viralResult");
+
+const market=country==="Global"?"Worldwide global music markets":country;
+const trendData=allVideos.length?
+allVideos.slice().sort((a,b)=>getViewsPerDay(b)-getViewsPerDay(a)).slice(0,30).map((v,i)=>
+(i+1)+". "+v.countryName+" | "+v.snippet.title+
+" | Genre: "+detectGenre(v.snippet.title)+
+" | Views: "+formatNumber(v.statistics.viewCount)+
+" | Estimated views/day: "+formatNumber(Math.round(getViewsPerDay(v)))
+).join("\n"):
+"No live YouTube trend data has been loaded in this session. Clearly label ideas as creative suggestions, not verified current trends.";
+
+const instructions=
+"IMPORTANT TASK: Act as VIBE AI, a world-class global music A&R strategist, electronic music producer and viral music concept creator for Vibeworldwide.\n\n"+
+"Generate EXACTLY 5 distinct and original song concepts for the target market: "+market+".\n"+
+"Preferred genre: "+genre+".\n"+
+"Target audience: "+audience+".\n"+
+"Creative direction: "+(direction||"Create fresh, distinctive, commercially appealing music with memorable sound design.")+".\n\n"+
+"Use the supplied YouTube trend data as inspiration where available. Identify patterns cautiously. Do not claim guaranteed virality, exact future popularity or unsupported trend statistics. Do not copy existing songs, titles or lyrics.\n\n"+
+"For EACH of the 5 concepts provide:\n"+
+"1. Original song title.\n"+
+"2. Unique concept and emotional identity.\n"+
+"3. Sound design, instruments and signature hook.\n"+
+"4. Suggested BPM and mood.\n"+
+"5. Intro, build-up and drop direction.\n"+
+"6. A ready-to-use professional Suno AI style prompt.\n"+
+"7. Very short original lyrics or vocal phrases; prioritize music over lyrics.\n"+
+"8. A YouTube release title and 3-5 relevant hashtags.\n\n"+
+"After the 5 concepts, provide a short comparison and select ONE strongest concept with reasons. Make the ideas specific, original and production-ready. Use clear headings and concise language.\n\n"+
+"AVAILABLE YOUTUBE MUSIC TREND DATA:\n"+trendData;
+
+button.disabled=true;
+button.textContent="CREATING VIRAL IDEAS...";
+status.textContent="VIBE AI is studying the available trends and creating original concepts...";
+output.replaceChildren();
+
+try{
+const result=await callStrategist({
+genre:genre==="Surprise Me — AI Selects"?"Choose the best genre for this market":genre,
+theme:instructions,
+trends:trendData
+});
+
+status.textContent="5 song concepts generated by VIBE AI successfully!";
+
+const heading=document.createElement("h3");
+heading.textContent="🚀 VIBE AI — GLOBAL VIRAL SONG CONCEPTS";
+output.appendChild(heading);
+
+addAISection(output,"YOUR 5 ORIGINAL SONG IDEAS",result);
+
+}catch(error){
+status.textContent="Generation error: "+error.message;
+const help=document.createElement("p");
+help.className="muted";
+help.textContent="Please try again. Check your internet connection and AI engine.";
+output.appendChild(help);
+}finally{
+button.disabled=false;
+button.textContent="GENERATE 5 VIRAL SONG IDEAS";
+}
+}
+
+// EXTRACT YOUTUBE VIDEO ID
 function getYouTubeVideoId(url){
 try{
 const u=new URL(url);
@@ -332,7 +467,7 @@ return null;
 }
 }
 
-// NEW: AI SONG ANALYSIS
+// AI SONG ANALYSIS
 async function analyzeSong(){
 const url=document.getElementById("songUrl").value.trim();
 const key=document.getElementById("apiKey").value.trim();
