@@ -246,7 +246,6 @@ return (data.items||[]).map(v=>({...v,countryName:country.name}));
 async function fetchGenreMarketEvidence(country,genre,key){
 const searchGenre=genre==="Surprise Me — AI Selects"?"electronic music":genre;
 const query=searchGenre+" music";
-
 const publishedAfter=new Date(Date.now()-90*24*60*60*1000).toISOString();
 
 const params=new URLSearchParams({
@@ -646,7 +645,7 @@ const scoringPrompt=
 "Rank all three concepts in descending numerical score order. Show title, stars and score.\n\n"+
 "PART 3 — FINAL WINNER:\n"+
 "Select exactly ONE highest-scoring concept. Its title, score and stars must match everywhere. Explain its creative advantage and target-market alignment, separating evidence from recommendations.\n"+
-"At the end write this exact marker on its own line:\n"+
+"At the end write these exact markers, each on its own line. Replace bracketed text with the actual values:\n"+
 "FINAL_WINNER: [exact winning song title]\n"+
 "FINAL_SCORE: [score]/100\n"+
 "FINAL_STARS: [star rating]\n\n"+
@@ -728,7 +727,7 @@ button.textContent="STAGE 1 — SCORE 3 IDEAS & SELECT WINNER";
 }
 }
 
-// STAGE 2: GENERATE WINNER'S COMPLETE PRODUCTION AND RELEASE PLAN
+// STAGE 2: COMPACT TOKEN-SAVING PRODUCTION PLAN
 async function generateProductionPlan(){
 const button=document.getElementById("productionButton");
 const status=document.getElementById("productionStatus");
@@ -741,71 +740,92 @@ return;
 
 button.disabled=true;
 button.textContent="BUILDING COMPLETE PRODUCTION PLAN...";
-status.textContent="Stage 2: Creating the winner's detailed production blueprint and release strategy...";
+status.textContent="Stage 2: Preparing a compact winner-only request...";
 output.replaceChildren();
 
-const evidenceText=formatMarketEvidence(lastMarketEvidence);
+// Read winner markers from Stage 1 report
+const report=String(lastStageOneReport);
+
+const winnerMatch=report.match(/FINAL_WINNER\s*:\s*(.+)/i);
+const scoreMatch=report.match(/FINAL_SCORE\s*:\s*(\d{1,3})\s*\/\s*100/i);
+const starsMatch=report.match(/FINAL_STARS\s*:\s*(.+)/i);
+
+let winnerTitle=winnerMatch?winnerMatch[1].trim():"";
+let winnerScore=scoreMatch?scoreMatch[1]+"/100":"Not specified";
+let winnerStars=starsMatch?starsMatch[1].trim():"Not specified";
+
+// Fallback if AI did not print the exact markers
+if(!winnerTitle){
+const fallback=report.match(/Winner\s*:\s*\*{0,2}([^*\n—]+?)(?:\s*[—-]\s*\d+\/100)?\s*\*{0,2}\s*$/im);
+if(fallback)winnerTitle=fallback[1].trim();
+}
+
+if(!winnerTitle){
+status.textContent="Winner marker was not found in Stage 1. Please run Stage 1 again.";
+button.disabled=false;
+button.textContent="STAGE 2 — GENERATE COMPLETE PRODUCTION & RELEASE PLAN";
+return;
+}
+
+// Keep the Stage 2 input short.
+// Do NOT resend the complete A&R report or YouTube evidence.
+const shortConcepts=String(lastViralIdeas||"").slice(0,4500);
 
 const productionPrompt=
-"Act as an elite electronic music producer, sound designer, mixing consultant, label A&R director and independent music release strategist for Vibeworldwide.\n"+
-"THIS IS STAGE 2 — CREATE THE COMPLETE PRODUCTION AND RELEASE PLAN FOR THE WINNER SELECTED IN THE STAGE 1 REPORT BELOW.\n\n"+
-"IMPORTANT WINNER RULES:\n"+
-"1. Read the Stage 1 report carefully.\n"+
-"2. Identify the exact FINAL_WINNER title, score and star rating from its final winner section and marker.\n"+
-"3. Create the plan ONLY for that winner. Do not select a different song.\n"+
-"4. Repeat the exact winner title in the heading.\n"+
-"5. Do not redo the three-song evaluation or ranking.\n"+
-"6. Do not ask the user questions. Make sensible professional recommendations where details are missing.\n"+
-"7. Be detailed, practical and production-ready. Do not stop after a short summary.\n\n"+
+"Act as an elite electronic music producer, sound designer, mixing consultant and independent release strategist for Vibeworldwide.\n"+
+"Create a complete, practical production and release blueprint ONLY for this selected winning song.\n\n"+
+"WINNING SONG: "+winnerTitle+"\n"+
+"STAGE 1 SCORE: "+winnerScore+"\n"+
+"STAGE 1 STAR RATING: "+winnerStars+"\n"+
 "TARGET MARKET: "+selectedWinnerMarket+"\n"+
-"GENRE FOCUS: "+selectedWinnerGenre+"\n"+
-"YOUTUBE EVIDENCE FROM STAGE 1:\n"+evidenceText+"\n\n"+
-"STAGE 1 A&R REPORT — USE THIS TO IDENTIFY THE WINNER:\n"+lastStageOneReport+"\n\n"+
-"CREATE THESE SECTIONS:\n\n"+
+"GENRE: "+selectedWinnerGenre+"\n\n"+
+"ORIGINAL THREE SONG CONCEPTS (context only):\n"+shortConcepts+"\n\n"+
+"IMPORTANT:\n"+
+"Do not change the winner, title, score or star rating.\n"+
+"Do not repeat the three-song evaluation or ranking.\n"+
+"Do not ask questions. Make sensible professional decisions.\n"+
+"Be specific to the selected song. Keep the response concise but complete.\n\n"+
 "PART 1 — WINNER CONFIRMATION:\n"+
-"Exact song title, Stage 1 score, star rating, genre, subgenre and a short explanation of why this concept was selected. Do not change its score or rating.\n\n"+
-"PART 2 — COMPLETE MUSIC PRODUCTION BLUEPRINT:\n"+
-"A. Genre, subgenre, BPM, key/scale recommendation, energy level and mood.\n"+
-"B. Target duration and complete timestamped arrangement from intro to outro. Include intro, first build, first drop, breakdown, second build, second drop, bridge or variation and outro. Give realistic timestamps and total duration.\n"+
-"C. Instruments and sound palette: kick, clap/snare, hi-hats, percussion, bass, sub-bass, synths, arpeggios, pads, drones, FX, risers, impacts and transitions. Explain the role of each.\n"+
-"D. Bass and drum design: groove, kick character, sidechain, low-end layering, rhythmic movement and energy progression.\n"+
-"E. Signature sound: identify the memorable sonic identity that makes this track recognizable. Explain how to create it.\n"+
-"F. Vocal approach: amount of lyrics, vocal texture, processing, placement, repetition and exact original short hook phrase. If instrumental, explain the recurring sonic hook instead.\n"+
-"G. First drop versus second drop: explain specific differences in rhythm, layers, melody, energy and impact. The second drop must develop the first, not merely add random layers.\n"+
-"H. Mixing and mastering direction: low-end clarity, stereo width, dynamics, loudness considerations, transitions and club translation. Do not invent exact mastering measurements as universal rules.\n"+
-"I. Recommended first release version: single edit, extended mix or both, with reasons.\n\n"+
-"PART 3 — READY-TO-USE SUNO AI PROMPTS:\n"+
-"Provide one detailed Suno style prompt ready to copy. Include genre, BPM, mood, instruments, sound design, arrangement, vocal direction and production character.\n"+
-"Provide a separate concise lyrics/vocal prompt. If minimal lyrics are best, explicitly request minimal lyrics and sound-led storytelling. Keep prompts original and avoid naming other artists as imitation targets.\n\n"+
+"Confirm exact title, score, stars, genre, subgenre, creative identity and why it won.\n\n"+
+"PART 2 — COMPLETE PRODUCTION BLUEPRINT:\n"+
+"A. BPM, key/scale recommendation, energy, mood and target duration.\n"+
+"B. Timestamped arrangement from intro to outro: builds, drops, breakdown, variations and ending.\n"+
+"C. Sound palette: kick, clap/snare, hats, percussion, bass, sub-bass, synths, arpeggios, pads, drones, FX, risers and impacts. Explain each role.\n"+
+"D. Drum and bass groove, sidechain, low-end layering and rhythmic movement.\n"+
+"E. Signature sound that makes this track recognizable and how to create it.\n"+
+"F. Vocal direction, processing, repetition and a short original hook. If instrumental, create a recurring sonic hook.\n"+
+"G. First drop versus second drop: explain how the second develops the first.\n"+
+"H. Mixing and mastering direction, low-end clarity, stereo width, dynamics and club translation.\n"+
+"I. Recommend single edit, extended mix or both.\n\n"+
+"PART 3 — READY-TO-USE SUNO PROMPTS:\n"+
+"Give one detailed copy-ready style prompt containing genre, BPM, mood, instruments, sound design, arrangement, vocals and production character.\n"+
+"Give a separate concise lyrics/vocal prompt. If minimal lyrics are best, request minimal lyrics and sound-led storytelling. Keep everything original.\n\n"+
 "PART 4 — MUSIC VIDEO AND VISUAL IDENTITY:\n"+
-"Give a visual concept, colour palette, main character or visual motif, scene progression, thumbnail concept, title treatment and visualizer direction suitable for Vibeworldwide. Make it achievable for an independent artist.\n\n"+
-"PART 5 — COMPLETE INDEPENDENT RELEASE STRATEGY:\n"+
-"A. Recommended release preparation timeline with practical weekly stages.\n"+
-"B. Pre-release teaser plan with suggested short-form video concepts.\n"+
-"C. Release-day YouTube plan: title direction, description elements, thumbnail, pinned comment and call to action.\n"+
-"D. Post-release plan for the first four weeks, with a practical weekly content schedule.\n"+
-"E. Short-form content ideas for YouTube Shorts, Instagram Reels and TikTok, where available.\n"+
-"F. Audience targeting: listener communities, relevant electronic music niches, DJs, curators and channels to research. Do not invent endorsements or promise placements.\n"+
-"G. Organic promotion strategy for an independent artist with a limited or zero budget.\n"+
-"H. Performance tracking: views, click-through rate, retention, saves, comments and audience geography where available. Explain what to learn from the results.\n"+
-"I. Risks and practical improvements before release.\n\n"+
+"Visual concept, colour palette, character or motif, scene progression, thumbnail concept, title treatment and visualizer direction for Vibeworldwide. Keep it achievable independently.\n\n"+
+"PART 5 — INDEPENDENT RELEASE STRATEGY:\n"+
+"A. Practical weekly pre-release preparation timeline.\n"+
+"B. Teaser plan and short-form video ideas.\n"+
+"C. YouTube release-day title direction, description elements, thumbnail, pinned comment and call to action.\n"+
+"D. Four-week post-release content schedule.\n"+
+"E. YouTube Shorts, Instagram Reels and TikTok ideas.\n"+
+"F. Relevant listener communities, DJ and curator discovery methods. Do not invent endorsements or promise placements.\n"+
+"G. Organic promotion for a zero-budget independent artist.\n"+
+"H. Track views, click-through rate, retention, comments and audience geography. Explain how to learn from results.\n"+
+"I. Risks and improvements before release.\n\n"+
 "PART 6 — FINAL PRODUCER CHECKLIST:\n"+
-"Give a concise checklist of the most important actions before the track is finalized and released.\n\n"+
-"FINAL QUALITY RULES:\n"+
-"- Be specific to the selected winning song, not generic advice.\n"+
-"- Keep the title, genre and creative identity consistent with Stage 1.\n"+
-"- Provide concrete sound-design and arrangement details.\n"+
-"- Give a genuinely usable Suno prompt.\n"+
-"- Include a realistic release plan, not guaranteed viral claims.\n"+
-"- Do not fabricate market statistics or claim that YouTube views guarantee success.\n"+
-"- Complete every requested part. Do not end midway through the instruments list or release plan.\n"+
-"- Use clear headings and concise but sufficiently detailed explanations.\n";
+"Give the most important practical steps before finalizing and releasing the track.\n\n"+
+"FINAL RULES:\n"+
+"Complete all six parts.\n"+
+"Keep the winner title and creative identity consistent.\n"+
+"Do not fabricate market statistics or guarantee virality.\n"+
+"Make the Suno prompts directly usable.\n"+
+"Use clear headings and practical recommendations.\n";
 
 try{
 const result=await callStrategist({
-genre:"Complete music production blueprint and independent release strategy",
+genre:"Compact complete production blueprint and release strategy",
 theme:productionPrompt,
-trends:evidenceText
+trends:"No additional market evidence required. Use only the winning song and original concepts supplied in the prompt."
 });
 
 if(!result||String(result).trim().length<300){
@@ -819,7 +839,7 @@ winnerBox.className="winner";
 const heading=document.createElement("h3");
 heading.textContent="🎧 STAGE 2 — COMPLETE PRODUCTION & RELEASE PLAN";
 const description=document.createElement("p");
-description.textContent="The separate production request has completed. Review and copy the full plan below.";
+description.textContent="The winner-only production request has completed. Review and copy the full plan below.";
 winnerBox.append(heading,description);
 output.appendChild(winnerBox);
 
