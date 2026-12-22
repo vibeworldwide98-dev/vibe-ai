@@ -8,25 +8,24 @@
 *{box-sizing:border-box}
 body{margin:0;background:#080d19;color:#fff;font-family:Arial,sans-serif;padding:18px}
 header{text-align:center;padding:20px}
-h1{font-size:36px;letter-spacing:5px;color:#bba6ff;margin-bottom:5px}
+h1{font-size:36px;letter-spacing:5px;color:#bba6ff}
 h2{color:#c5b5ff}
 .card{background:#151e32;border:1px solid #303c5a;border-radius:14px;padding:18px;margin:18px auto;max-width:850px}
 label{display:block;margin:14px 0 7px;color:#c9d3e9}
-input,select{width:100%;padding:13px;border-radius:8px;border:1px solid #526080;background:#0c1425;color:white;font-size:15px}
+input,select,textarea{width:100%;padding:13px;border-radius:8px;border:1px solid #526080;background:#0c1425;color:white;font-size:15px}
+textarea{min-height:90px}
 button{background:#8664e8;color:white;border:0;padding:13px 18px;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:14px;width:100%}
 button:disabled{opacity:.55;cursor:wait}
-.muted{color:#aab5cb;font-size:13px}
+.muted{color:#aab5cb;font-size:13px;line-height:1.6}
 .video{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #35415b}
 .video img{width:120px;height:68px;object-fit:cover;border-radius:7px}
-.video a{color:#fff;text-decoration:none;font-weight:bold}
+.video a{color:white;text-decoration:none;font-weight:bold}
 .small{font-size:12px;color:#aab5cb;margin-top:6px}
 .output{background:#202b45;padding:13px;border-radius:9px;margin:12px 0;overflow-wrap:anywhere}
 .output h3{color:#c5b5ff}
 .output p{font-size:13px;line-height:1.7;white-space:pre-wrap}
-textarea{width:100%;min-height:90px;padding:13px;border-radius:8px;border:1px solid #526080;background:#0c1425;color:white;font-size:14px}
 .scoreButton{background:#bd6af0;border:1px solid #e0b5ff}
 .scoreIntro{background:#25203e;border:1px solid #7356a5;padding:14px;border-radius:10px;margin:12px 0}
-@media(max-width:480px){.video img{width:100px;height:60px}}
 </style>
 </head>
 <body>
@@ -37,7 +36,6 @@ textarea{width:100%;min-height:90px;padding:13px;border-radius:8px;border:1px so
 <p class="muted">Vibeworldwide — Music beyond the borders</p>
 </header>
 
-<!-- GLOBAL MUSIC TRENDS -->
 <div class="card">
 <h2>🌍 GLOBAL MUSIC TRENDS</h2>
 <label>YouTube API Key</label>
@@ -59,14 +57,12 @@ textarea{width:100%;min-height:90px;padding:13px;border-radius:8px;border:1px so
 <div id="results"></div>
 </div>
 
-<!-- VIRAL RADAR -->
 <div class="card">
 <h2>🔥 VIRAL RADAR — TOP 10</h2>
-<p class="muted">Ranks fetched videos using estimated views per day. This is an estimate, not actual growth data.</p>
+<p class="muted">Ranks fetched videos using estimated views per day, not actual growth data.</p>
 <div id="radar" class="muted">Explore trends to generate Viral Radar.</div>
 </div>
 
-<!-- AI MUSIC STRATEGIST -->
 <div class="card">
 <h2>🧠 VIBE AI — REAL AI MUSIC STRATEGIST</h2>
 <p class="muted">Powered by Groq AI | Vibeworldwide</p>
@@ -87,7 +83,7 @@ textarea{width:100%;min-height:90px;padding:13px;border-radius:8px;border:1px so
 <label>Song Theme</label>
 <input id="songTheme" placeholder="Example: NEXUS, Power, Mystery, Future">
 
-<label>Additional instructions (optional)</label>
+<label>Additional instructions</label>
 <textarea id="extraInstructions" placeholder="Example: Minimal lyrics, powerful bass, cinematic atmosphere..."></textarea>
 
 <button id="aiButton" onclick="generateStrategy()">GENERATE WITH REAL AI</button>
@@ -95,10 +91,9 @@ textarea{width:100%;min-height:90px;padding:13px;border-radius:8px;border:1px so
 <div id="strategyResult"></div>
 </div>
 
-<!-- GLOBAL VIRAL SONG IDEAS -->
 <div class="card">
 <h2>🚀 GLOBAL VIRAL SONG IDEAS</h2>
-<p class="muted">Discover fresh song concepts using available global YouTube music trends and VIBE AI intelligence.</p>
+<p class="muted">Generate exactly five original song concepts for global music markets.</p>
 
 <label>Target Music Market</label>
 <select id="viralCountry">
@@ -138,7 +133,7 @@ textarea{width:100%;min-height:90px;padding:13px;border-radius:8px;border:1px so
 </select>
 
 <label>Creative Direction</label>
-<textarea id="viralDirection" placeholder="Example: Dark futuristic sound, hypnotic bass, powerful drops, lyrics less and sound more..."></textarea>
+<textarea id="viralDirection" placeholder="Dark futuristic sound, hypnotic bass, powerful drops, lyrics less and sound more..."></textarea>
 
 <button id="viralButton" onclick="generateViralIdeas()">GENERATE 5 VIRAL SONG IDEAS</button>
 <div id="viralStatus" class="muted"></div>
@@ -146,22 +141,19 @@ textarea{width:100%;min-height:90px;padding:13px;border-radius:8px;border:1px so
 
 <div class="scoreIntro">
 <h3>🏆 VIBE AI — VIRAL SCORE & HIT PREDICTOR</h3>
-<p class="muted">AI evaluates your five generated song concepts and ranks them using a 100-point creative and market-potential score. Scores are estimates, not guarantees of popularity.</p>
+<p class="muted">Evaluate and rank all five generated concepts using a 100-point creative assessment. This is an AI estimate, not a guarantee of virality.</p>
 </div>
 
 <button id="scoreButton" class="scoreButton" onclick="scoreViralIdeas()" disabled>
 PREDICT VIRAL POTENTIAL — SCORE 5 IDEAS
 </button>
-
 <div id="scoreStatus" class="muted"></div>
 <div id="scoreResult"></div>
 </div>
 
-<!-- AI SONG ANALYZER -->
 <div class="card">
 <h2>🎧 AI SONG ANALYZER</h2>
-<p class="muted">Analyze YouTube music videos with VIBE AI intelligence.</p>
-
+<p class="muted">Analyze public YouTube video metadata and statistics with VIBE AI. This does not listen to the audio.</p>
 <label>Paste YouTube Music Video URL</label>
 <input id="songUrl" type="url" placeholder="https://www.youtube.com/watch?v=...">
 <button id="analyzeButton" onclick="analyzeSong()">ANALYZE SONG WITH AI</button>
@@ -182,16 +174,16 @@ const countries=[
 ];
 
 let allVideos=[];
-let lastViralIdeas=sessionStorage.getItem("vibeLastViralIdeas")||"";
+let lastViralIdeas="";
 
 function formatNumber(n){
 return Number(n||0).toLocaleString("en-US");
 }
 
 function escapeHTML(value){
-return String(value??"").replace(/[&<>"']/g,function(c){
-return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
-});
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
 }
 
 function getViewsPerDay(v){
@@ -295,13 +287,10 @@ renderRadar();
 function addAISection(parent,heading,value){
 const box=document.createElement("div");
 box.className="output";
-
 const h=document.createElement("h3");
 h.textContent=heading;
-
 const p=document.createElement("p");
 p.textContent=value;
-
 const btn=document.createElement("button");
 btn.textContent="COPY";
 btn.onclick=async()=>{
@@ -312,7 +301,6 @@ btn.textContent="COPIED!";
 btn.textContent="Select text to copy";
 }
 };
-
 box.append(h,p,btn);
 parent.appendChild(box);
 }
@@ -323,13 +311,10 @@ method:"POST",
 headers:{"Content-Type":"application/json"},
 body:JSON.stringify(payload)
 });
-
 const data=await response.json();
-
 if(!response.ok||!data.success){
 throw new Error(data.error||"AI request failed. Please try again.");
 }
-
 return data.result;
 }
 
@@ -356,26 +341,17 @@ genre:genre,
 theme:theme+(extra?"\nAdditional instructions: "+extra:""),
 trends:trendContext
 });
-
 status.textContent="VIBE AI generated your music blueprint successfully.";
-const heading=document.createElement("h3");
-heading.textContent="✨ YOUR AI-GENERATED MUSIC BLUEPRINT";
-output.appendChild(heading);
 addAISection(output,"VIBE AI MUSIC STRATEGY",result);
-
 }catch(error){
 status.textContent="Connection error: "+error.message;
-const help=document.createElement("p");
-help.className="muted";
-help.textContent="Check your internet connection and try again.";
-output.appendChild(help);
 }finally{
 button.disabled=false;
 button.textContent="GENERATE WITH REAL AI";
 }
 }
 
-// GLOBAL VIRAL SONG IDEAS
+// EXACT FIVE SONG IDEAS
 async function generateViralIdeas(){
 const country=document.getElementById("viralCountry").value;
 const genre=document.getElementById("viralGenre").value;
@@ -386,274 +362,182 @@ const button=document.getElementById("viralButton");
 const status=document.getElementById("viralStatus");
 const output=document.getElementById("viralResult");
 const scoreButton=document.getElementById("scoreButton");
-const scoreStatus=document.getElementById("scoreStatus");
-const scoreResult=document.getElementById("scoreResult");
-
-const market=country==="Global"?"Worldwide global music markets":country;
 
 const trendData=allVideos.length?
-allVideos.slice().sort((a,b)=>getViewsPerDay(b)-getViewsPerDay(a)).slice(0,30).map((v,i)=>
-(i+1)+". "+v.countryName+" | "+v.snippet.title+
-" | Genre: "+detectGenre(v.snippet.title)+
-" | Views: "+formatNumber(v.statistics.viewCount)+
-" | Estimated views/day: "+formatNumber(Math.round(getViewsPerDay(v)))
+allVideos.slice().sort((a,b)=>getViewsPerDay(b)-getViewsPerDay(a)).slice(0,20).map(v=>
+v.countryName+" | "+v.snippet.title+" | "+detectGenre(v.snippet.title)
 ).join("\n"):
-"No live YouTube trend data has been loaded in this session. Clearly label ideas as creative suggestions, not verified current trends.";
+"No live trend data loaded.";
 
-const instructions=
-"IMPORTANT TASK: Act as VIBE AI, a world-class global music A&R strategist, electronic music producer and viral music concept creator for Vibeworldwide.\n\n"+
-"Generate EXACTLY 5 distinct and original song concepts for the target market: "+market+".\n"+
-"Preferred genre: "+genre+".\n"+
-"Target audience: "+audience+".\n"+
-"Creative direction: "+(direction||"Create fresh, distinctive, commercially appealing music with memorable sound design.")+".\n\n"+
-"Use the supplied YouTube trend data as inspiration where available. Identify patterns cautiously. Do not claim guaranteed virality, exact future popularity or unsupported trend statistics. Do not copy existing songs, titles or lyrics.\n\n"+
-"For EACH of the 5 concepts provide:\n"+
+const prompt=
+"Act as VIBE AI, an expert global music A&R strategist for Vibeworldwide.\n"+
+"NON-NEGOTIABLE REQUIREMENT: Generate EXACTLY FIVE (5) different original song concepts. Not 3, not 4. Exactly 5.\n"+
+"Use these exact headings: IDEA 1, IDEA 2, IDEA 3, IDEA 4, IDEA 5.\n"+
+"You must complete IDEA 1 through IDEA 5 before ending your response.\n\n"+
+"Market: "+country+"\n"+
+"Genre: "+genre+"\n"+
+"Audience: "+audience+"\n"+
+"Creative direction: "+(direction||"Fresh, distinctive, commercially appealing music.")+"\n\n"+
+"For EACH idea provide:\n"+
 "1. Original song title.\n"+
-"2. Unique concept and emotional identity.\n"+
-"3. Sound design, instruments and signature hook.\n"+
-"4. Suggested BPM and mood.\n"+
-"5. Intro, build-up and drop direction.\n"+
-"6. A ready-to-use professional Suno AI style prompt.\n"+
-"7. Very short original lyrics or vocal phrases; prioritize music over lyrics.\n"+
-"8. A YouTube release title and 3-5 relevant hashtags.\n\n"+
-"After the 5 concepts, provide a short comparison and select ONE strongest concept with reasons. Make the ideas specific, original and production-ready. Use clear headings and concise language.\n\n"+
-"AVAILABLE YOUTUBE MUSIC TREND DATA:\n"+trendData;
+"2. Concept in two sentences.\n"+
+"3. Signature sound and drop in one sentence.\n"+
+"4. BPM and mood.\n"+
+"5. Short Suno AI style prompt.\n"+
+"6. One short original vocal phrase.\n\n"+
+"Keep every idea concise. Do not write a long introduction. Do not stop after idea 3. Do not omit IDEA 4 or IDEA 5. Finish with one strongest recommendation.\n"+
+"These must be five distinct concepts, not variations of one concept.\n\n"+
+"Trend inspiration:\n"+trendData;
 
 button.disabled=true;
 scoreButton.disabled=true;
-button.textContent="CREATING VIRAL IDEAS...";
-status.textContent="VIBE AI is studying the available trends and creating original concepts...";
+button.textContent="GENERATING FIVE SONG IDEAS...";
+status.textContent="Creating five original song concepts...";
 output.replaceChildren();
-scoreStatus.textContent="";
-scoreResult.replaceChildren();
-
+document.getElementById("scoreStatus").textContent="";
+document.getElementById("scoreResult").replaceChildren();
 lastViralIdeas="";
-sessionStorage.removeItem("vibeLastViralIdeas");
 
 try{
 const result=await callStrategist({
-genre:genre==="Surprise Me — AI Selects"?"Choose the best genre for this market":genre,
-theme:instructions,
+genre:genre==="Surprise Me — AI Selects"?"Choose the best genre":genre,
+theme:prompt,
 trends:trendData
 });
 
 const ideas=String(result||"").trim();
-
-if(ideas.length<100){
-throw new Error("AI returned an incomplete song-ideas response. Please generate again.");
-}
+if(ideas.length<100)throw new Error("Incomplete AI response. Please try again.");
 
 lastViralIdeas=ideas;
-sessionStorage.setItem("vibeLastViralIdeas",ideas);
-
-status.textContent="5 song concepts generated by VIBE AI successfully!";
 
 const heading=document.createElement("h3");
-heading.textContent="🚀 VIBE AI — GLOBAL VIRAL SONG CONCEPTS";
+heading.textContent="🚀 FIVE ORIGINAL VIBE AI SONG IDEAS";
 output.appendChild(heading);
-addAISection(output,"YOUR 5 ORIGINAL SONG IDEAS",ideas);
+addAISection(output,"YOUR FIVE SONG CONCEPTS",ideas);
 
+status.textContent="AI response received. Check that all five ideas are present.";
 scoreButton.disabled=false;
-scoreStatus.textContent="Your five ideas are saved. Now you can evaluate and rank them.";
+document.getElementById("scoreStatus").textContent="Ready to evaluate the generated concepts.";
 
 }catch(error){
 status.textContent="Generation error: "+error.message;
-const help=document.createElement("p");
-help.className="muted";
-help.textContent="Please try again. Check your internet connection and AI engine.";
-output.appendChild(help);
 }finally{
 button.disabled=false;
 button.textContent="GENERATE 5 VIRAL SONG IDEAS";
 }
 }
 
-// VIRAL SCORE & HIT PREDICTOR — FIXED
+// VIRAL SCORE AND HIT PREDICTOR
 async function scoreViralIdeas(){
-
 const button=document.getElementById("scoreButton");
 const status=document.getElementById("scoreStatus");
 const output=document.getElementById("scoreResult");
 
-// Read the actual visible generated ideas first.
-// This avoids relying only on a temporary JavaScript variable.
 const visibleIdeas=document.querySelector("#viralResult .output p");
-const savedIdeas=sessionStorage.getItem("vibeLastViralIdeas")||"";
+const ideas=String(visibleIdeas?.textContent?.trim()||lastViralIdeas||"").trim();
 
-const ideasToScore=String(
-visibleIdeas?.textContent?.trim()||lastViralIdeas||savedIdeas
-).trim();
-
-if(ideasToScore.length<100){
-status.textContent="No generated song concepts found. Please generate the five song ideas again first.";
-alert("Please generate your five song ideas first.");
+if(ideas.length<100){
+status.textContent="Please generate song ideas first.";
+alert("Generate five song ideas before scoring.");
 return;
 }
 
-// Keep the recovered concepts in memory and session storage.
-lastViralIdeas=ideasToScore;
-sessionStorage.setItem("vibeLastViralIdeas",ideasToScore);
+lastViralIdeas=ideas;
 
-const country=document.getElementById("viralCountry").value;
-const genre=document.getElementById("viralGenre").value;
-const audience=document.getElementById("viralAudience").value;
-
-const trendData=allVideos.length?
-allVideos.slice().sort((a,b)=>getViewsPerDay(b)-getViewsPerDay(a)).slice(0,20).map(v=>
-v.countryName+" | "+v.snippet.title+" | "+detectGenre(v.snippet.title)+
-" | Estimated views/day: "+formatNumber(Math.round(getViewsPerDay(v)))
-).join("\n"):
-"No live trend data loaded. Do not pretend to have verified current market evidence.";
-
-// Explicitly package all five ideas inside the scoring request.
 const scoringPrompt=
-"VIBE AI — PROFESSIONAL A&R EVALUATION TASK.\n\n"+
-"YOU HAVE BEEN GIVEN THE ACTUAL FIVE SONG CONCEPTS IN THE SECTION NAMED SONG CONCEPTS TO SCORE.\n"+
-"Do not ask the user to paste concepts. Do not say concepts are missing. The concepts are included in this request.\n"+
-"Read the complete concept text below and evaluate those exact concepts. Do not invent replacement concepts.\n\n"+
-"TARGET MARKET: "+country+"\n"+
-"PREFERRED GENRE: "+genre+"\n"+
-"TARGET AUDIENCE: "+audience+"\n\n"+
-"SCORING RUBRIC — TOTAL 100 POINTS PER SONG:\n"+
-"1. Originality and distinct identity: 20 points.\n"+
-"2. Memorable hook and listener appeal: 20 points.\n"+
-"3. Target market and audience fit: 20 points.\n"+
-"4. Production potential and sound design: 15 points.\n"+
-"5. Short-form video and sharing potential: 15 points.\n"+
-"6. Vibeworldwide brand identity: 10 points.\n\n"+
-"FOR EACH OF THE FIVE SONGS provide its exact title, rank, total score out of 100, all six category scores, strengths, weaknesses and one practical improvement.\n\n"+
-"THEN PROVIDE:\n"+
-"A. A clear ranked Top 5 list.\n"+
-"B. The single strongest recommended concept and reasons.\n"+
-"C. Best country or market to test first, with reasoning.\n"+
-"D. A practical release strategy including teaser, short-form video hook, release format and promotion steps.\n"+
-"E. Final recommendation for Vibeworldwide.\n\n"+
-"Be honest and specific. Scores are creative AI estimates, not scientifically validated predictions. Never guarantee virality, streams, revenue or YouTube growth. Do not invent statistics.\n\n"+
-"========== SONG CONCEPTS TO SCORE — BEGIN ==========\n\n"+
-ideasToScore+
-"\n\n========== SONG CONCEPTS TO SCORE — END ==========\n\n"+
-"Evaluate all five concepts above now. Do not ask for them again.";
+"Act as a professional international music A&R executive and hit-potential evaluator for Vibeworldwide.\n"+
+"Evaluate the EXACT FIVE song concepts included below. Do not ask the user to paste concepts. Do not invent replacement songs.\n"+
+"IMPORTANT: Score all five concepts individually. If the supplied response contains fewer than five concepts, clearly say which numbered concepts are missing instead of pretending there are five.\n\n"+
+"Target market: "+document.getElementById("viralCountry").value+"\n"+
+"Genre: "+document.getElementById("viralGenre").value+"\n"+
+"Audience: "+document.getElementById("viralAudience").value+"\n\n"+
+"Give each song a score out of 100 using this rubric:\n"+
+"Originality and identity: 20 points.\n"+
+"Memorable hook and listener appeal: 20 points.\n"+
+"Market and audience fit: 20 points.\n"+
+"Production and sound design: 15 points.\n"+
+"Short-form video potential: 15 points.\n"+
+"Vibeworldwide brand identity: 10 points.\n\n"+
+"For EACH song show exact title, rank, total score, all six category scores, strengths, weaknesses and one improvement.\n"+
+"Then give a ranked Top 5, strongest recommendation, best test market and practical release strategy.\n"+
+"Scores are subjective AI estimates, not scientifically validated predictions. Never guarantee virality, streams or revenue. Do not invent statistics.\n\n"+
+"THE FIVE SONG CONCEPTS TO EVALUATE:\n\n"+
+ideas+
+"\n\nEnd of supplied concepts. Evaluate these concepts now.";
 
 button.disabled=true;
-button.textContent="SCORING YOUR 5 SONG IDEAS...";
-status.textContent="VIBE AI is evaluating your saved song concepts...";
+button.textContent="SCORING ALL FIVE SONGS...";
+status.textContent="VIBE AI is evaluating your song concepts...";
 output.replaceChildren();
 
 try{
-
-// Send the concepts in BOTH fields so the Worker has the full context.
-const combinedContext=
-"MANDATORY SONG CONCEPTS TO EVALUATE:\n"+
-ideasToScore+
-"\n\nYOUTUBE TREND CONTEXT:\n"+
-trendData;
-
 const result=await callStrategist({
-genre:genre+" — EVALUATE AND SCORE FIVE PROVIDED SONG CONCEPTS",
+genre:"A&R evaluation — score all five provided song concepts",
 theme:scoringPrompt,
-trends:combinedContext
+trends:"The complete song concepts to evaluate are included in the theme field. Evaluate those exact concepts."
 });
 
 if(!result||String(result).trim().length<50){
-throw new Error("AI returned an empty or incomplete score report. Please try again.");
+throw new Error("AI returned an incomplete evaluation.");
 }
 
 status.textContent="Viral potential evaluation completed!";
-
-const heading=document.createElement("h3");
-heading.textContent="🏆 VIBE AI — VIRAL SCORE REPORT";
-output.appendChild(heading);
-addAISection(output,"FIVE SONGS — AI SCORE & RANKING",result);
+addAISection(output,"🏆 FIVE SONGS — VIRAL SCORE & A&R REPORT",result);
 
 }catch(error){
 status.textContent="Scoring error: "+error.message;
-const help=document.createElement("p");
-help.className="muted";
-help.textContent="Your generated song concepts are saved. Please try scoring again.";
-output.appendChild(help);
 }finally{
 button.disabled=false;
 button.textContent="PREDICT VIRAL POTENTIAL — SCORE 5 IDEAS";
 }
 }
 
-// EXTRACT YOUTUBE VIDEO ID
+// YOUTUBE VIDEO ID
 function getYouTubeVideoId(url){
 try{
 const u=new URL(url);
 let id="";
-
 if(u.hostname==="youtu.be"){
 id=u.pathname.slice(1);
-}else if(
-u.hostname==="youtube.com"||
-u.hostname==="www.youtube.com"||
-u.hostname==="m.youtube.com"||
-u.hostname==="music.youtube.com"
-){
-if(u.pathname==="/watch"){
-id=u.searchParams.get("v")||"";
-}else if(u.pathname.startsWith("/shorts/")||u.pathname.startsWith("/embed/")){
-id=u.pathname.split("/")[2]||"";
+}else if(["youtube.com","www.youtube.com","m.youtube.com","music.youtube.com"].includes(u.hostname)){
+if(u.pathname==="/watch")id=u.searchParams.get("v")||"";
+else if(u.pathname.startsWith("/shorts/")||u.pathname.startsWith("/embed/"))id=u.pathname.split("/")[2]||"";
 }
-}
-
 return /^[a-zA-Z0-9_-]{11}$/.test(id)?id:null;
-}catch(e){
-return null;
-}
+}catch(e){return null;}
 }
 
-// AI SONG ANALYSIS
+// AI SONG ANALYZER
 async function analyzeSong(){
 const url=document.getElementById("songUrl").value.trim();
 const key=document.getElementById("apiKey").value.trim();
 const button=document.getElementById("analyzeButton");
 const status=document.getElementById("analyzeStatus");
 const output=document.getElementById("analyzeResult");
-
 output.replaceChildren();
 
-if(!url){
-status.textContent="Please paste a YouTube music video URL.";
-return;
-}
-
+if(!url){status.textContent="Please paste a YouTube URL.";return;}
 const videoId=getYouTubeVideoId(url);
-
-if(!videoId){
-status.textContent="Invalid YouTube URL. Please use a normal video, Shorts or youtu.be link.";
-return;
-}
-
-if(!key){
-status.textContent="Please enter your YouTube API key in Global Music Trends first.";
-return;
-}
+if(!videoId){status.textContent="Invalid YouTube URL.";return;}
+if(!key){status.textContent="Please enter your YouTube API key first.";return;}
 
 button.disabled=true;
 button.textContent="ANALYZING SONG...";
-status.textContent="Fetching public YouTube video information...";
+status.textContent="Fetching public YouTube information...";
 
 try{
 const ytUrl="https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&id="+encodeURIComponent(videoId)+"&key="+encodeURIComponent(key);
-
 const ytResponse=await fetch(ytUrl);
 const ytData=await ytResponse.json();
 
-if(!ytResponse.ok){
-throw new Error(ytData.error?.message||"YouTube API request failed");
-}
-
-if(!ytData.items||!ytData.items.length){
-throw new Error("Video not found or unavailable.");
-}
+if(!ytResponse.ok)throw new Error(ytData.error?.message||"YouTube API request failed");
+if(!ytData.items?.length)throw new Error("Video not found or unavailable.");
 
 const video=ytData.items[0];
 const snippet=video.snippet;
 const stats=video.statistics||{};
 
-status.textContent="Sending song information to VIBE AI...";
+status.textContent="Sending metadata to VIBE AI...";
 
 const response=await fetch(WORKER_URL+"/api/analyze",{
 method:"POST",
@@ -672,35 +556,25 @@ publishedAt:snippet.publishedAt
 });
 
 const data=await response.json();
-
-if(!response.ok||!data.success){
-throw new Error(data.error||"AI analysis failed");
-}
+if(!response.ok||!data.success)throw new Error(data.error||"AI analysis failed");
 
 status.textContent="Song analysis completed successfully!";
-
-const title=document.createElement("h3");
-title.textContent="🎧 "+snippet.title;
-output.appendChild(title);
 
 const details=document.createElement("div");
 details.className="output";
 details.innerHTML=
-"<b>Channel:</b> "+escapeHTML(snippet.channelTitle)+
+"<b>Title:</b> "+escapeHTML(snippet.title)+
+"<br><b>Channel:</b> "+escapeHTML(snippet.channelTitle)+
 "<br><b>Views:</b> "+formatNumber(stats.viewCount)+
 "<br><b>Likes:</b> "+formatNumber(stats.likeCount)+
 "<br><b>Published:</b> "+escapeHTML(snippet.publishedAt.slice(0,10))+
-'<br><a href="https://www.youtube.com/watch?v='+encodeURIComponent(videoId)+'" target="_blank" rel="noopener" style="color:#c5b5ff">Open on YouTube</a>';
+'<br><a href="https://www.youtube.com/watch?v='+encodeURIComponent(videoId)+'" target="_blank" style="color:#c5b5ff">Open on YouTube</a>';
 
 output.appendChild(details);
 addAISection(output,"VIBE AI SONG ANALYSIS",data.result);
 
 }catch(error){
 status.textContent="Analysis error: "+error.message;
-const help=document.createElement("p");
-help.className="muted";
-help.textContent="Check your YouTube API key, video availability and internet connection.";
-output.appendChild(help);
 }finally{
 button.disabled=false;
 button.textContent="ANALYZE SONG WITH AI";
